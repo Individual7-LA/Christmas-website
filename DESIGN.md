@@ -17,17 +17,18 @@ Now sprites (max 250 people)
 (You have no reason to read this, it's just me making a scope)
 
 1. Assets
-Im going to make 4 sprites for wasd
-3 snow ball making sprites
+Im going to make 8 walking sprites for each direction in wasd
+8 snow ball making sprites
 A background snowy area may be downloaded but if that looks wrong I'll make the background
 Gift boxes with an opened version.
-3 snow ball throwing and impact sprites
+7 snow ball throwing and impact sprites
 1 sled sprite
-1 sled riding sprite
+6 sled riding sprites 
 5 obstacle sprites
+3 crash sprites
 christmas tree sprite
-Duplicate sprites for blue,red,green,pink,purple
-3 clothes sprites, red hat, monocal, Crin tatoo on back
+Duplicate sprites for blue,red,green characters
+many clothes sprites, red santa hat, Crin tatoo on back,candy cane in hand
 wasd icon
 speak icon
 snow ball fighting icon
@@ -97,4 +98,7 @@ Snow Ball fight area
       - On your screen at all times is a clothes icon in the bottom left corner, if you click on it you see a menu of all the clothes you can put on.
       - All menus, interactives, leaderboards have the same white backign panel
 
-
+4. Experience 
+      - Player bodies are about 40 pix tal and 30 wide
+      - Player can see a range of about 640x360 where ever they are and if thy move to a corner or wall of the image their camera doesnt move past teh border
+      
