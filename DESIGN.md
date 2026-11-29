@@ -102,3 +102,4 @@ Snow Ball fight area
       - Player bodies are about 40 pix tal and 30 wide
       - Player can see a range of about 640x360 where ever they are and if thy move to a corner or wall of the image their camera doesnt move past teh border
       
+ 
