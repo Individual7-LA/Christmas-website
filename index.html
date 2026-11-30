@@ -12,11 +12,21 @@
   </div>
   
   <script>
+    const socket = io();
     function join() {
       const name = document.getElementById('username').value.trim();
+      if (name === '') {return; }
       if (name === 'freshmint') { alert('ho ho ho my friend')}
+      socket.emit('join',name);
     }
-      
+    socket.on('joined',() =>{
+      document.getElementById('menu').style.display = 'none';
+
+    });
+
+    socket.on('full', () => {
+      alert('server full');
+    })
   </script>
 </body>
 </html>
