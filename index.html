@@ -6,15 +6,36 @@
   <script src="/socket.io/socket.io.js"></script>
   <style>
     body { margin: 0; }
-    #menu { display: flex; justify-content: center; align-items: center; height: 100vh; gap: 8px;}
+    #menu { 
+      display: flex;
+       justify-content: center; 
+       align-items: center; 
+       height: 100vh; 
+       gap: 8px;
+       background: linear-gradient(#4a90d9,#1b3a6b);
+       border: 8px solid black;
+       box-sizing: border-box;
+      }
     #room{
       background-image: url('maps/lobby.png');
       background-size: cover;
       background-position: center;
       image-rendering: pixelated;
       height: 100vh;
+      
     }
     #log { background: white; padding: 8px; display: inline-block;}
+    #count{
+      color:white;
+    }
+    #username {
+      border-radius: 999px;
+      padding: 10px 20px;
+      border: none;
+      background: #0f2440;
+      color: white;
+      outline: none;
+    }
   </style>
 
 </head>
