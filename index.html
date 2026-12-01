@@ -2,15 +2,24 @@
 <html>
 <head>
   <title>Christmas</title>
+  <style>
+    body { margin: 0; }
+    #menu { display: flex; justify-content: center; align-items: center; height: 100vh; gap: 8px;}
+  </style>
   <script src="https://cdn.jsdelivr.net/npm/phaser@3/dist/phaser.min.js"></script>
   <script src="/socket.io/socket.io.js"></script>
 </head>
+
+
 <body>
   <div id="menu">
+    <span id = "count">0/70</span>
     <input id="username">
     <button onclick="join()">Enter</button>
   </div>
   
+
+
   <script>
     const socket = io();
     function join() {
@@ -23,10 +32,17 @@
       document.getElementById('menu').style.display = 'none';
 
     });
+    socket.on('count',(n) => {
+      document.getElementById('count').textContent = n + '/70';
+
+    });
 
     socket.on('full', () => {
       alert('server full');
-    })
+    });
+    socket.on('playerJoined',(name) => {
+      console.log(name + 'joined');
+    });
   </script>
 </body>
 </html>

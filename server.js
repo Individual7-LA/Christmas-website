@@ -6,16 +6,29 @@ app.use(express.static(__dirname));
 const server = http.createServer(app);
 const io = new Server(server);
 
+let players = 0;
 io.on('connection', (socket) =>{
+   socket.emit('count',players);
+
    socket.on('join', (name) =>{
-      console.log(name + ' joined');
-      if (io.engine.clientsCount > 70) {
+      if(socket.data.joined) {return; }
+      if(players >= 70) {
          socket.emit('full');
-       } else{
-         socket.emit('joined')
-       }
-   })
-})
+         return;
+      }
+      players++;
+      socket.data.joined = true;
+      console.log(name + ' joined');
+      socket.emit('joined');
+      io.emit('count',players);
+   });
+   socket.on('disconnect',() => {
+      if (socket.data.joined) {
+         players--;
+         io.emit('count',players)
+      }
+   });
+});
 
 
 
