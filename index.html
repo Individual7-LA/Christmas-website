@@ -2,12 +2,21 @@
 <html>
 <head>
   <title>Christmas</title>
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3/dist/phaser.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
   <style>
     body { margin: 0; }
     #menu { display: flex; justify-content: center; align-items: center; height: 100vh; gap: 8px;}
+    #room{
+      background-image: url('maps/lobby.png');
+      background-size: cover;
+      background-position: center;
+      image-rendering: pixelated;
+      height: 100vh;
+    }
+    #log { background: white; padding: 8px; display: inline-block;}
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/phaser@3/dist/phaser.min.js"></script>
-  <script src="/socket.io/socket.io.js"></script>
+
 </head>
 
 
@@ -17,7 +26,9 @@
     <input id="username">
     <button onclick="join()">Enter</button>
   </div>
-  
+  <div id="room" style = "display:none">
+    <div id="log"></div>
+    </div>
 
 
   <script>
@@ -30,6 +41,7 @@
     }
     socket.on('joined',() =>{
       document.getElementById('menu').style.display = 'none';
+      document.getElementById('room').style.display = 'block';
 
     });
     socket.on('count',(n) => {
@@ -41,7 +53,9 @@
       alert('server full');
     });
     socket.on('playerJoined',(name) => {
-      console.log(name + 'joined');
+      const line = document.createElement('p');
+      line.textContent = name +' joined';
+      document.getElementById('log').appendChild(line);
     });
   </script>
 </body>

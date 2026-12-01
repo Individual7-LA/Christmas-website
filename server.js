@@ -20,6 +20,8 @@ io.on('connection', (socket) =>{
       socket.data.joined = true;
       console.log(name + ' joined');
       socket.emit('joined');
+      socket.join('room');
+      io.to('room').emit('playerJoined',name);
       io.emit('count',players);
    });
    socket.on('disconnect',() => {
