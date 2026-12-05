@@ -10,6 +10,13 @@ let players = 0;
 io.on('connection', (socket) =>{
    socket.emit('count',players);
 
+   let player;
+   let keys;
+
+   function preload(){
+      this.load.image('lobby', 'maps/lobby.png');
+   }
+
    socket.on('join', (name) =>{
       if(socket.data.joined) {return; }
       if(players >= 70) {

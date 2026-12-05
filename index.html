@@ -23,14 +23,20 @@
       font-family: 'Cicle';
       }
     #room{
-      background-image: url('maps/lobby.png');
-      background-size: cover;
-      background-position: center;
-      image-rendering: pixelated;
-      height: 100vh;
-      
+      background: black;
+      height: 100vh; 
     }
-    #log { background: white; padding: 8px; display: inline-block;}
+    #log {
+      position: fixed;
+      top: 8px;
+      left: 8;
+      z-index: 1;
+      background: rgba(255,255,255,0.8);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-family: 'Cicle';
+    }
+    #log p { margin: 2px 0; }
     #title {color: white; font-size: 28px; margin: 0}
     #servers {
       display: flex;
