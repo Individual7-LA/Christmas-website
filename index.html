@@ -3,24 +3,109 @@
    <head>
       <title>Fresh Mint</title>
       <style>
+         #servers{
+            display:flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 14px;
+            background: rgba(0,0,0,0.25);
+            border: 3px solid #0f2440;
+            border-radius: 12px;
+         }
+         .server{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            width: 440px;
+            box-sizing: border-box;
+            color: white;
+            font-size: 24px;
+            background: #2a5080;
+            border:3px solid #8fd3ff;
+            border-radius: 16px;
+            padding: 12px 16px 12px 28px;
+
+         }
+         .bars{ 
+            display:flex; 
+            gap: 4px;
+         }
+         
+         .bar{
+            width:20px;
+            height: 28px;
+            background: #1a2a40;
+            border: 2px solid black;
+            transform: skewX(-12deg);
+
+         }
+         
+         .bar.full { 
+            background: #6fcf7f;
+            border-color: #2e7d3a;
+         }
+         button{
+            background:#8fd3ff;
+            border:none;
+            border-radius: 999px;
+            padding:8px 22px;
+            font-size: 20px;
+            cursor: pointer;
+         }
+         button:disabled {
+            opacity: 0.4; 
+            cursor: default;
+         }
+         #menu{
+            height: 100vh;
+            background: linear-gradient(#4a90d9, #1b3a6b);
+            border:8px solid black;
+            box-sizing: border-box;
+         }
+
 
 
       </style>
    </head>
    <body>
-      <div id="servers">
-         <div class = "server">
-            <span>FreshMint</span>
-            <div class="bars">
-               <div class = "bar"></div>
-               <div class = "bar"></div>
-               <div class = "bar"></div>
-               <div class = "bar"></div>
-               <div class = "bar"></div>
+      <div id= "menu">
+         <h1 id ="title">Available Servers</h1>
+            <div id="servers">
+               <div class = "server">
+                  <span>FreshMint</span>
+                  <div class="bars">
+                     <div class = "bar"></div>
+                     <div class = "bar"></div>
+                     <div class = "bar"></div>
+                     <div class = "bar"></div>
+                     <div class = "bar"></div>
+                  </div>
+                  <button>Join</button>
+               </div>
+               <div class="server">
+                  <span>None</span>
+                  <div class="bars">
+                     <div class ="bar"></div><div class ="bar"></div><div class ="bar"></div><div class ="bar"></div><div class ="bar"></div>
+                  </div>
+                  <button disabled>Join</button>
+               </div>
+               <div class="server">
+                  <span>None</span>
+                  <div class="bars">
+                     <div class ="bar"></div><div class ="bar"></div><div class ="bar"></div><div class ="bar"></div><div class ="bar"></div>
+                  </div>
+                  <button disabled>Join</button>
+               </div>
+               <div class="server">
+                  <span>None</span>
+                  <div class="bars">
+                     <div class ="bar"></div><div class ="bar"></div><div class ="bar"></div><div class ="bar"></div><div class ="bar"></div>
+                  </div>
+                  <button disabled>Join</button>
+               </div>
             </div>
          </div>
-      </div>
-
       <script>
 
       </script>
