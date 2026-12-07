@@ -2,18 +2,24 @@
 <html>
    <head>
       <title>Title</title>
+      <style>
+         .button-name { background:blue }
+      </style>
    </head>
    <body>
       <h1>Hi</h1>
       <img src="colored-avatars/blue-avatar.png" alt="A cat sleeping">
-      <input type="text" placeholder="Input Username" id="username">
-      <button onclick="greet()">Enter</button>
+      <input type="text" placeholder="Input Username" id="Join">
+
+      #button that sets your name 
+      <button class="button-name" onclick="Join()">Enter</button>
 
       <script>
-         function greet() {
-            const name = document.getElementById('username').value;
-            alert(name);
+         function Join() {
+            const name = document.getElementById('Join').value;
+
          }
+
       </script>
    </body>
 </html>
