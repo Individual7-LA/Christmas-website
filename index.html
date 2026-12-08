@@ -3,6 +3,11 @@
    <head>
       <title>Fresh Mint</title>
       <style>
+         @font-face{
+            font-family: 'Cicle';
+            src:url('cicle/Cicle_gordita.ttf')
+
+         }
          #servers{
             display:flex;
             flex-direction: column;
@@ -58,10 +63,16 @@
             cursor: default;
          }
          #menu{
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
             height: 100vh;
-            background: linear-gradient(#4a90d9, #1b3a6b);
-            border:8px solid black;
+            gap: 16px;
+            background: linear-gradient(#4a90d9,#1b3a6b);
+            border: 8px solid black;
             box-sizing: border-box;
+            font-family:'Cicle';
          }
 
 
