@@ -25,7 +25,6 @@
             overflow-y: auto;
          }
          #room {
-            background:black;
             height: 100vh;
          }
          #log {
@@ -213,10 +212,8 @@
          const config = {
             type: Phaser.AUTO,
             parent: 'room',
-            width: 640,
-            height: 360,
             pixelArt: true,
-            scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+            scale: { mode: Phaser.Scale.RESIZE, parent: 'room' },
             physics: { default: 'arcade' },
             scene: { preload: preload, create: create, update: update }
          };
