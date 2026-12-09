@@ -197,6 +197,8 @@
             this.physics.world.setBounds(0, 0, map.width, map.height);
             this.cameras.main.setBounds(0, 0, map.width, map.height);
             player = this.physics.add.sprite(map.width / 2, map.height / 2, 'penguin');
+            player.body.setSize(player.width * 0.4, player.height * 0.2);    // hitbox: 40% wide, 20% tall
+            player.body.setOffset(player.width * 0.3, player.height * 0.8);  // move hitbox to the feet
             const walls = this.physics.add.staticGroup();
             const rects = [
                [601, 84, 13, 8],//R&B_GFT
@@ -238,7 +240,7 @@
             height: 360,
             pixelArt: true,
             scale: { mode: Phaser.Scale.ENVELOP, autoCenter: Phaser.Scale.CENTER_BOTH },
-            physics: { default: 'arcade' },
+            physics: { default: 'arcade', arcade: { debug: true } },
             scene: { preload: preload, create: create, update: update }
          };
 
