@@ -192,17 +192,15 @@
          }
 
          function create() {
+            const cut = 40;
             const map = this.add.image(0, 0, 'lobby').setOrigin(0, 0);
-            this.physics.world.setBounds(0, 0, map.width, map.height);
-            this.cameras.main.setBounds(0, 0, map.width, map.height);
-            player = this.physics.add.sprite(map.width / 2, map.height / 2, 'penguin');
+            const h = map.height - cut * 2;
+            map.setCrop(0, cut, map.width, h);
+            this.physics.world.setBounds(0, 0, map.width, h);
+            this.cameras.main.setBounds(0, 0, map.width, h);
+            player = this.physics.add.sprite(map.width / 2, h / 2, 'penguin');
             player.setCollideWorldBounds(true);
             this.cameras.main.startFollow(player);
-            const zoom = Math.max(this.scale.width / map.width, this.scale.height / map.height);
-            this.cameras.main.setZoom(zoom);
-            this.scale.on('resize',(size) => {
-               this.cameras.main.setZoom(Math.max(size.width / map.width, size.height / map.height));
-            })
             keys = this.input.keyboard.addKeys('W,A,S,D');
          }
 
