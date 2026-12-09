@@ -2,12 +2,17 @@
 <html>
    <head>
       <title>Fresh Mint</title>
+      <script src="https://cdn.jsdelivr.net/npm/phaser@3/dist/phaser.min.js"></script>
+      <script src="/socket.io/socket.io.js"></script>
       <style>
          @font-face{
             font-family: 'Cicle';
-            src:url('cicle/Cicle_gordita.ttf')
+            src:url('cicle/Cicle_Gordita.ttf')
 
          }
+         body { margin: 0; }
+         .server span { width: 130px; }
+         #title { color: white; font-size: 28px; margin: 0; }
          #servers{
             display:flex;
             flex-direction: column;
@@ -16,7 +21,24 @@
             background: rgba(0,0,0,0.25);
             border: 3px solid #0f2440;
             border-radius: 12px;
+            max-height: 260px;
+            overflow-y: auto;
          }
+         #room {
+            background:black;
+            height: 100vh;
+         }
+         #log {
+            position:fixed;
+            top: 8px;
+            left: 8px;
+            z-index: 1;
+            background: rgba(255,255,255,0.8);
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-family:'Cicle';
+         }
+         #log p { margin: 2px 0; }
          .server{
             display: flex;
             align-items: center;
@@ -56,6 +78,7 @@
             border-radius: 999px;
             padding:8px 22px;
             font-size: 20px;
+            font-family:'Cicle';
             cursor: pointer;
          }
          button:disabled {
@@ -74,6 +97,25 @@
             box-sizing: border-box;
             font-family:'Cicle';
          }
+         #namePanel{
+            display: none;
+            align-items: center;
+            gap: 12px;
+            background: #2a5080;
+            border:3px solid #8fd3ff;
+            border-radius: 16px;
+            padding: 12px 16px;
+         }
+         #username{
+            border-radius: 999px;
+            padding: 10px 20px;
+            border: 2px solid #8fd3ff;
+            background: #1f3d63;
+            color: white;
+            outline: none;
+            font-family:'Cicle';
+            font-size: 18px;
+         }
 
 
 
@@ -83,7 +125,7 @@
       <div id= "menu">
          <h1 id ="title">Available Servers</h1>
             <div id="servers">
-               <div class = "server">
+               <div class = "server" id = "freshmint">
                   <span>FreshMint</span>
                   <div class="bars">
                      <div class = "bar"></div>
@@ -92,7 +134,7 @@
                      <div class = "bar"></div>
                      <div class = "bar"></div>
                   </div>
-                  <button>Join</button>
+                  <button onclick="showName()">Join</button>
                </div>
                <div class="server">
                   <span>None</span>
@@ -116,9 +158,92 @@
                   <button disabled>Join</button>
                </div>
             </div>
+            <div id = "namePanel">
+               <input id = "username" placeholder="Username">
+               <button onclick="join()">Enter</button>
+            </div>
          </div>
+      <div id = "room" style="display:none">
+         <div id = "log"></div>
+      </div>
       <script>
+         const socket = io();
 
+         function showName() {
+            document.getElementById('title').textContent = 'Pick a Username';
+            document.getElementById('servers').style.display = 'none';
+            document.getElementById('namePanel').style.display = 'flex';
+            document.getElementById('username').focus();
+         }
+
+         function join() {
+            const name = document.getElementById('username').value.trim();
+            if (name === '') {return; }
+            if (name === 'freshmint') { alert('ho ho ho my friend')}
+            socket.emit('join',name);
+         }
+
+         let player;
+         let keys;
+
+         function preload() {
+            this.load.image('lobby', 'maps/lobby.png');
+            this.load.image('penguin', 'colored-avatars/blue-avatar.png');
+         }
+
+         function create() {
+            const map = this.add.image(0, 0, 'lobby').setOrigin(0, 0);
+            this.physics.world.setBounds(0, 0, map.width, map.height);
+            this.cameras.main.setBounds(0, 0, map.width, map.height);
+            player = this.physics.add.sprite(map.width / 2, map.height / 2, 'penguin');
+            player.setCollideWorldBounds(true);
+            this.cameras.main.startFollow(player);
+            keys = this.input.keyboard.addKeys('W,A,S,D');
+         }
+
+         function update() {
+            const speed = 120;
+            player.setVelocity(0);
+            if (keys.A.isDown) { player.setVelocityX(-speed); }
+            if (keys.D.isDown) { player.setVelocityX(speed); }
+            if (keys.W.isDown) { player.setVelocityY(-speed); }
+            if (keys.S.isDown) { player.setVelocityY(speed); }
+         }
+
+         const config = {
+            type: Phaser.AUTO,
+            parent: 'room',
+            width: 640,
+            height: 360,
+            pixelArt: true,
+            scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+            physics: { default: 'arcade' },
+            scene: { preload: preload, create: create, update: update }
+         };
+
+         socket.on('joined',() =>{
+            document.getElementById('menu').style.display = 'none';
+            document.getElementById('room').style.display = 'block';
+            new Phaser.Game(config);
+         });
+
+         socket.on('count', (n) => {
+            const filled = Math.ceil(n / 14);
+            document.querySelectorAll('#freshmint .bar').forEach((bar, i) => {
+               if (i < filled) { bar.classList.add('full'); }
+               else { bar.classList.remove('full'); }
+            });
+         });
+
+         socket.on('full', () => {
+            alert('server full');
+         });
+
+         socket.on('playerJoined',(name) => {
+            const line = document.createElement('p');
+            line.textContent = name +' joined';
+            document.getElementById('log').appendChild(line);
+         });
       </script>
    </body>
 </html>
