@@ -212,7 +212,7 @@
                [126, 454, 21, 16]
             ]
             rects.forEach(([x,y,w,h]) => {
-               const wall = this.add.zone(x+w / 2, y+h /2, w,h);
+               const wall = this.add.zone(x+w / 2, y+h /2, w * 0.5 ,h * 0.5);
                this.physics.add.existing(wall, true);
                walls.add(wall);
             });
