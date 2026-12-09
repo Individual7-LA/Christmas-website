@@ -214,7 +214,6 @@
             rects.forEach(([x,y,w,h]) => {
                const wall = this.add.zone(x+w / 2, y+h /2, w,h);
                this.physics.add.existing(wall, true);
-               walls.physics.add.existing(wall, true);
                walls.add(wall);
             });
             this.physics.add.collider(player,walls);
