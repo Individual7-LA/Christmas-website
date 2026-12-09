@@ -200,6 +200,7 @@
             player.setCollideWorldBounds(true);
             this.cameras.main.startFollow(player);
             keys = this.input.keyboard.addKeys('W,A,S,D');
+            this.input.on('pointerdown', (p) => console.log(Math.round(p.worldX), Math.round(p.worldY)));
          }
 
          function update() {
