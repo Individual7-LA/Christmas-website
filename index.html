@@ -27,6 +27,7 @@
          }
          #room {
             height: 100vh;
+            overflow: hidden;
          }
          #log {
             position:fixed;
@@ -192,13 +193,10 @@
          }
 
          function create() {
-            const cut = 40;
             const map = this.add.image(0, 0, 'lobby').setOrigin(0, 0);
-            const h = map.height - cut * 2;
-            map.setCrop(0, cut, map.width, h);
-            this.physics.world.setBounds(0, 0, map.width, h);
-            this.cameras.main.setBounds(0, 0, map.width, h);
-            player = this.physics.add.sprite(map.width / 2, h / 2, 'penguin');
+            this.physics.world.setBounds(0, 0, map.width, map.height);
+            this.cameras.main.setBounds(0, 0, map.width, map.height);
+            player = this.physics.add.sprite(map.width / 2, map.height / 2, 'penguin');
             player.setCollideWorldBounds(true);
             this.cameras.main.startFollow(player);
             keys = this.input.keyboard.addKeys('W,A,S,D');
@@ -216,8 +214,10 @@
          const config = {
             type: Phaser.AUTO,
             parent: 'room',
+            width: 640,
+            height: 360,
             pixelArt: true,
-            scale: { mode: Phaser.Scale.RESIZE, parent: 'room' },
+            scale: { mode: Phaser.Scale.ENVELOP, autoCenter: Phaser.Scale.CENTER_BOTH },
             physics: { default: 'arcade' },
             scene: { preload: preload, create: create, update: update }
          };
