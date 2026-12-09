@@ -23,6 +23,7 @@
             border-radius: 12px;
             max-height: 260px;
             overflow-y: auto;
+            scrollbar-width: none;
          }
          #room {
             height: 100vh;
@@ -197,6 +198,11 @@
             player = this.physics.add.sprite(map.width / 2, map.height / 2, 'penguin');
             player.setCollideWorldBounds(true);
             this.cameras.main.startFollow(player);
+            const zoom = Math.max(this.scale.width / map.width, this.scale.height / map.height);
+            this.cameras.main.setZoom(zoom);
+            this.scale.on('resize',(size) => {
+               this.cameras.main.setZoom(Math.max(size.width / map.width, size.height / map.height));
+            })
             keys = this.input.keyboard.addKeys('W,A,S,D');
          }
 
