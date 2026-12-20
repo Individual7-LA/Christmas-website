@@ -239,7 +239,7 @@
             if (keys.D.isDown) { player.setVelocityX(speed); }
             if (keys.W.isDown) { player.setVelocityY(-speed); }
             if (keys.S.isDown) { player.setVelocityY(speed); }
-            if (Phaser.Input.Keyboard.JustDown(keys.e)) {
+            if (Phaser.Input.Keyboard.JustDown(keys.E)) {
                gifts.forEach(([x,y,w,h]) => {
                   const d = Phaser.Math.Distance.Between(player.body.center.x, player.body.center.y, x + w / 2, y + h / 2);
                   if (d < 40) {
