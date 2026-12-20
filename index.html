@@ -186,6 +186,8 @@
 
          let player;
          let keys;
+         let gifts;
+         let popups;
 
          function preload() {
             this.load.image('lobby', 'maps/lobby.png');
@@ -219,9 +221,15 @@
             this.physics.add.collider(player,walls);
             player.setCollideWorldBounds(true);
             this.cameras.main.startFollow(player);
-            keys = this.input.keyboard.addKeys('W,A,S,D');
+            keys = this.input.keyboard.addKeys('W,A,S,D,E');
             this.input.on('pointerdown', (p) => console.log(Math.round(p.worldX), Math.round(p.worldY)));
-            
+            gifts = [
+               [601, 84, 13, 8], //R&B_GFT
+               [572, 193, 15, 14],//R&Y_GFT
+               [890,463, 14, 11] //GRN&YEL_Tree_GFT
+            ];
+            popup = this.add.text(320,180, 'W Gift?', {fontFamily: 'Cicle', fontSize: '32px', color: '#ffffff', stroke: '#000000', strokeThickness: 6});
+            popup.setOrigin(0.5).setScrollFactor(0).setScrollFactor(0).setDepth(10).setScale(0);
          }
 
          function update() {
