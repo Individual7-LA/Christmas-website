@@ -187,7 +187,7 @@
          let player;
          let keys;
          let gifts;
-         let popups;
+         let popup;
 
          function preload() {
             this.load.image('lobby', 'maps/lobby.png');
@@ -239,6 +239,15 @@
             if (keys.D.isDown) { player.setVelocityX(speed); }
             if (keys.W.isDown) { player.setVelocityY(-speed); }
             if (keys.S.isDown) { player.setVelocityY(speed); }
+            if (Phaser.Input.Keyboard.JustDown(keys.e)) {
+               gifts.forEach(([x,y,w,h]) => {
+                  const d = Phaser.Math.Distance.Between(player.body.center.x, player.body.center.y, x + w / 2, y + h / 2);
+                  if (d < 40) {
+                     this.tweens.add({ targets: popup, scale: { from: 0, to: 1}, duration: 300, ease: 'Back.Out', yoyo: true, hold:1000 });
+
+                  }
+               });
+            }
          }
 
          const config = {
