@@ -40,6 +40,21 @@
             font-family:'Cicle';
          }
          #log p { margin: 2px 0; }
+         #chat{
+            position: fixed;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            z-index: 1;
+            border-radius: 999px;
+            padding: 8px 16px;
+            border: 2px solid #8fd3ff;
+            background: rgba(31,61,99,0.85);
+            color:white;
+            font-family: 'Cicle';
+            outline: none;
+         }
          .server{
             display: flex;
             align-items: center;
@@ -166,6 +181,7 @@
          </div>
       <div id = "room" style="display:none">
          <div id = "log"></div>
+         <input id = "chat" placeholder = "Click to chat" maxLength="60">
       </div>
       <script>
          const socket = io();
@@ -195,6 +211,7 @@
          let scene;
          let lastX;
          let lastY;
+         let bubbles = {};
 
          function preload() {
             this.load.image('lobby', 'maps/lobby.png');
@@ -228,7 +245,7 @@
             this.physics.add.collider(player,walls);
             player.setCollideWorldBounds(true);
             this.cameras.main.startFollow(player);
-            keys = this.input.keyboard.addKeys('W,A,S,D,E');
+            keys = this.input.keyboard.addKeys('W,A,S,D,E', false);
             this.input.on('pointerdown', (p) => console.log(Math.round(p.worldX), Math.round(p.worldY)));
             gifts = [
                [601, 84, 13, 8], //R&B_GFT
@@ -240,11 +257,19 @@
             pie = [507, 100, 35, 16]; //Pie
             popup = this.add.text(320,180, 'W Gift?', {fontFamily: 'Cicle', fontSize: '32px', color: '#ffffff', stroke: '#000000', strokeThickness: 6});
             popup.setOrigin(0.5).setScrollFactor(0).setScrollFactor(0).setDepth(10).setScale(0);
+            scene = this;
+            socket.emit('ready', {x:player.x, y: player.y});
          }
 
          function update() {
             const speed = 120;
             player.setVelocity(0);
+            Object.keys(bubbles).forEach((id) =>{
+               const who = id === socket.id ? player : others[id];
+               if (who) {bubbles[id].setPosition(who.x, who.y - 45);}
+            });
+            if(document.activeElement === document.getElementById('chat')) { return;}
+            if (keys.A.isDown) {player.setVelocityX(-speed);}
             if (keys.A.isDown) { player.setVelocityX(-speed); }
             if (keys.D.isDown) { player.setVelocityX(speed); }
             if (keys.W.isDown) { player.setVelocityY(-speed); }
@@ -275,6 +300,11 @@
                   popup.setText('Pie');
                   this.tweens.add({targets: popup, scale: {from: 0, to: 1}, duration: 300, ease: 'Back.Out', yoyo: true, hold:1000 })
                }
+            }
+            if(player.x !== lastX || player.y !== lastY) {
+               lastX = player.x;
+               lastY = player.y;
+               socket.emit('move', {x: Math.round(player.x), y: Math.round(player.y)});
             }
          }
 
@@ -311,6 +341,46 @@
             const line = document.createElement('p');
             line.textContent = name +' joined';
             document.getElementById('log').appendChild(line);
+         });
+         function addOther(id,p){
+            const body = scene.add.sprite(0,0, 'penguin');
+            const label = scene.add.text(0, -30, p.name, {fontFamily: 'Cicle', fontSize: '12px', color: '#ffffff', stroke: '#000000', strokeThickness: 3}).setOrigin(0.5);
+            others[id] = scene.add.container(p.x, p.y,[body,label]);
+         }
+         socket.on('currentPlayers', (list) => {
+            Object.keys(list).forEach((id) => {
+               if (id !== socket.id) { addOther(id,list[id]); }
+            });
+         });
+         socket.on('newPlayer', (p) => {
+            addOther(p.id, p);
+         });
+         socket.on('playerMoved', (p) => {
+            if(others[p.id]) { others[p.id].setPosition(p.x, p.y); }
+         });
+         socket.on('playerLeft', (id) => {
+            if (others[id]) {
+               others[id].destroy();
+               delete others[id];
+            }
+         });
+         
+         document.getElementById('chat').addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter') {return;}
+            const text = e.target.value.trim();
+            if(text !== ' ') {socket.emit('chat', text); }
+            e.target.value = '';
+            e.target.blur();
+         });
+         socket.on('chat', (msg) => {
+            if (bubbles[msg.id]) { bubbles[msg.id].destroy();}
+            const b = scene.add.text(0,0, msg.text {fontFamily: 'Cicle', fontSize: '12px', color: '#000000', baclgroundColor: '#ffffff', padding: {x: 6, y: 3} }).setOrigin(0.5).setDepth(5);
+            bubbles[msg.id] = b;
+            scene.time.delayedCall(4000,() => {
+               b.destroy();
+               if(bubbles[msg.id] === b) {delete bubbles[msg.id];}
+
+            })
          });
       </script>
    </body>

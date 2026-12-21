@@ -45,6 +45,12 @@ socket.on('disconnect',() =>{
       io.to('room').emit('playerLeft', socket.id);
    }});
 });
+socket.on('chat', (text) => {
+   if (!socket.data.joined) {return;}
+   text = String(text).slice(0,60);
+   io.to('room').emit('chat', { id: socket.id, text: text});
+})
+
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => console.log('running on '+ PORT));
