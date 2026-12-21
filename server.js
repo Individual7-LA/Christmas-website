@@ -6,6 +6,7 @@ app.use(express.static(__dirname));
 const server = http.createServer(app);
 const io = new Server(server);
 let players = 0;
+let list = {};
 io.on('connection',(socket) =>{
    socket.emit('count',players);
 
@@ -17,16 +18,31 @@ io.on('connection',(socket) =>{
       }
       players++;
       socket.data.joined = true;
+      socket.data.name = name
       console.log(name+' joined');
       socket.emit('joined');
       socket.join('room');
       io.to('room').emit('playerJoined',name);
       io.emit('count',players);
 });
+socket.on('ready', (pos) => {
+   list[socket.id] = { name: socket.data.name, x: pos.x, y: pos.y}
+   socket.emit('currentPlayers', list);
+   socket.io('room').emit('newPlayer', { id: socket.id, name: socket.data.name, x: pos.x, y: pos.y});
+
+});
+socket.on('move', (pos) => {
+   if (!list[socket.id]) { return;}
+   list[socket.id].x = pos.x;
+   list [socket.id].y = pos.y;
+   socket.to('room').emit('playerMoved', { id: socket.id, x: pos.x, y: pos.y});
+});
 socket.on('disconnect',() =>{
    if (socket.data.joined) {
       players--;
       io.emit('count',players)
+      delete list[socket.id];
+      io.to('room').emit('playerLeft', socket.id);
    }});
 });
 
