@@ -188,6 +188,7 @@
          let keys;
          let gifts;
          let popup;
+         let leftPortal;
 
          function preload() {
             this.load.image('lobby', 'maps/lobby.png');
@@ -228,6 +229,7 @@
                [572, 193, 15, 14],//R&Y_GFT
                [890,463, 14, 11] //GRN&YEL_Tree_GFT
             ];
+            leftPortal = [374, 122, 35, 25]; //L_Port
             popup = this.add.text(320,180, 'W Gift?', {fontFamily: 'Cicle', fontSize: '32px', color: '#ffffff', stroke: '#000000', strokeThickness: 6});
             popup.setOrigin(0.5).setScrollFactor(0).setScrollFactor(0).setDepth(10).setScale(0);
          }
@@ -247,6 +249,12 @@
 
                   }
                });
+               const [px,py,pw,ph] = LeftPortal;
+               const pd = Phaser.Math.Distance.Between(player.body.center.x, player.body.center.y, px + pw / 2, py + ph / 2);
+               if (pd < 40) {
+                  popup.setText('Left Portal');
+                  this.tweens.add({targets: popup, scale:{from: 0, to: 1}, duration: 300, ease: 'Back.Out', yoyo: true, hold: 1000});
+               }
             }
          }
 
