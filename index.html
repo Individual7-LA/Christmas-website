@@ -269,7 +269,6 @@
                if (who) {bubbles[id].setPosition(who.x, who.y - 45);}
             });
             if(document.activeElement === document.getElementById('chat')) { return;}
-            if (keys.A.isDown) {player.setVelocityX(-speed);}
             if (keys.A.isDown) { player.setVelocityX(-speed); }
             if (keys.D.isDown) { player.setVelocityX(speed); }
             if (keys.W.isDown) { player.setVelocityY(-speed); }
@@ -368,13 +367,13 @@
          document.getElementById('chat').addEventListener('keydown', (e) => {
             if (e.key !== 'Enter') {return;}
             const text = e.target.value.trim();
-            if(text !== ' ') {socket.emit('chat', text); }
+            if(text !== '') {socket.emit('chat', text); }
             e.target.value = '';
             e.target.blur();
          });
          socket.on('chat', (msg) => {
             if (bubbles[msg.id]) { bubbles[msg.id].destroy();}
-            const b = scene.add.text(0,0, msg.text {fontFamily: 'Cicle', fontSize: '12px', color: '#000000', baclgroundColor: '#ffffff', padding: {x: 6, y: 3} }).setOrigin(0.5).setDepth(5);
+            const b = scene.add.text(0,0, msg.text, {fontFamily: 'Cicle', fontSize: '12px', color: '#000000', backgroundColor: '#ffffff', padding: {x: 6, y: 3} }).setOrigin(0.5).setDepth(5);
             bubbles[msg.id] = b;
             scene.time.delayedCall(4000,() => {
                b.destroy();

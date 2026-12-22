@@ -28,7 +28,7 @@ io.on('connection',(socket) =>{
 socket.on('ready', (pos) => {
    list[socket.id] = { name: socket.data.name, x: pos.x, y: pos.y}
    socket.emit('currentPlayers', list);
-   socket.io('room').emit('newPlayer', { id: socket.id, name: socket.data.name, x: pos.x, y: pos.y});
+   socket.to('room').emit('newPlayer', { id: socket.id, name: socket.data.name, x: pos.x, y: pos.y});
 
 });
 socket.on('move', (pos) => {
@@ -36,6 +36,11 @@ socket.on('move', (pos) => {
    list[socket.id].x = pos.x;
    list [socket.id].y = pos.y;
    socket.to('room').emit('playerMoved', { id: socket.id, x: pos.x, y: pos.y});
+});
+socket.on('chat', (text) => {
+   if (!socket.data.joined) {return;}
+   text = String(text).slice(0,60);
+   io.to('room').emit('chat', { id: socket.id, text: text});
 });
 socket.on('disconnect',() =>{
    if (socket.data.joined) {
@@ -45,11 +50,7 @@ socket.on('disconnect',() =>{
       io.to('room').emit('playerLeft', socket.id);
    }});
 });
-socket.on('chat', (text) => {
-   if (!socket.data.joined) {return;}
-   text = String(text).slice(0,60);
-   io.to('room').emit('chat', { id: socket.id, text: text});
-})
+
 
 
 const PORT = process.env.PORT || 3000;
