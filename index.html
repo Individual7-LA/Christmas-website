@@ -268,14 +268,15 @@
 
          function update() {
             const speed = 120;
+            player.setVelocity(0);
             Object.values(others).forEach((o)=>{
                o.x +=(o.tx - o.x) * 0.2;
                o.y += (o.ty - o.y)  * 0.2;
             });
-            Object.keys(bubbles).forEach((id) =>{
-               const who = id =socket.id ? player : others[id];
-               if (who) {
-                  bubbles[id].setPosition(who.x, who.y -42);
+            Object.keys(bubbles).forEach((id) => {
+               const who = id === socket.id ? player : others[id];
+               if (who){
+                  bubble[id].setPosition(who.x,who.y -42);
                }
             });
             if(document.activeElement === document.getElementById('chat')) { return;}
@@ -298,6 +299,7 @@
                if (ld < 40) {
                   popup.setText('Left Portal');
                   this.tweens.add({targets: popup, scale:{from: 0, to: 1}, duration: 300, ease: 'Back.Out', yoyo: true, hold: 1000});
+                  goto('snowball',null,null);
                }
                goTo ('snowball', null, null)
                const [rx,ry,rw,rh] = rightPortal;
@@ -393,7 +395,16 @@
          });
          socket.on('chat', (msg) => {
             if (bubbles[msg.id]) { bubbles[msg.id].destroy();}
-            const b = scene.add.text(0,0, msg.text, {fontFamily: 'Cicle', fontSize: '12px', color: '#000000', backgroundColor: '#ffffff', padding: {x: 6, y: 3} }).setOrigin(0.5).setDepth(5);
+            const b = scene.add.text(0,0,msg.text, {
+               fontFamily: 'Cicle',
+               fontsize: '14 px',
+               color: '#1f3d63',
+               backgroundColor: '#ffffff',
+               padding: {x: 10, y:7},
+               wordWrap: {width: 150, useAdvancedWrap: true},
+               align: 'center'
+               lineSpacing: 2
+            }).setOrigin(0.5).setDeoth(5)
             bubbles[msg.id] = b;
             scene.time.delayedCall(4000,() => {
                b.destroy();
@@ -405,7 +416,7 @@
             area = name;
             map.setTexture(name);
             scene.physics.world.setBounds(0, 0, map.width,map.height);
-            scene.camera.main.setBounds(0,0, map.width, map.height);
+            scene.cameras.main.setBounds(0,0, map.width, map.height)
             walls.children.each((w) => {w.body.enable = name === 'lobby';});
             player.setPosition(x ?? map.width / 2,y ?? map.height /2);
             Object.values(others).forEach((o) => o.destroy());
