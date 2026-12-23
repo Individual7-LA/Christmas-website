@@ -270,11 +270,14 @@
             const speed = 120;
             Object.values(others).forEach((o)=>{
                o.x +=(o.tx - o.x) * 0.2;
-               o.y += (o.ty - o.y)  * 0,2;
+               o.y += (o.ty - o.y)  * 0.2;
             });
-            Object.keys(bubbles).forEach((id)) =>{
-               const who = id =sochet.id ? player : others[id] =>
-            }
+            Object.keys(bubbles).forEach((id) =>{
+               const who = id =socket.id ? player : others[id];
+               if (who) {
+                  bubbles[id].setPosition(who.x, who.y -42);
+               }
+            });
             if(document.activeElement === document.getElementById('chat')) { return;}
             if (keys.A.isDown) { player.setVelocityX(-speed); }
             if (keys.D.isDown) { player.setVelocityX(speed); }
@@ -398,6 +401,19 @@
 
             })
          });
+         function goTo(name,x,y){
+            area = name;
+            map.setTexture(name);
+            scene.physics.world.setBounds(0, 0, map.width,map.height);
+            scene.camera.main.setBounds(0,0, map.width, map.height);
+            walls.children.each((w) => {w.body.enable = name === 'lobby';});
+            player.setPosition(x ?? map.width / 2,y ?? map.height /2);
+            Object.values(others).forEach((o) => o.destroy());
+            others = {}
+            Object.values(bubbles).forEach((b) => b.destroy());
+            bubbles = {};
+            socket.emit("area", {name:name, x: Math.round(player.x), y: Math.round(player.y)});
+         }
       </script>
    </body>
 </html>
