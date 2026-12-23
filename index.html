@@ -212,6 +212,7 @@
          let lastX;
          let lastY;
          let bubbles = {};
+         let lastSent = 0;
 
          function preload() {
             this.load.image('lobby', 'maps/lobby.png');
@@ -264,7 +265,13 @@
          function update() {
             const speed = 120;
             player.setVelocity(0);
+            Object.values(others).forEach((id) => {
+               const who = id === socket.id ? player : others[id];
+               if (who) [bubbles[id].setPosition(who.x, who.y - 45)]
+            });
             Object.keys(bubbles).forEach((id) =>{
+               o.x += (o.tx - o.x) * 0.2 ;
+               o.y += (o.ty - o.y) * 0.2;
                const who = id === socket.id ? player : others[id];
                if (who) {bubbles[id].setPosition(who.x, who.y - 45);}
             });
@@ -277,6 +284,7 @@
                gifts.forEach(([x,y,w,h]) => {
                   const d = Phaser.Math.Distance.Between(player.body.center.x, player.body.center.y, x + w / 2, y + h / 2);
                   if (d < 40) {
+                     popup.setText('W Gift')
                      this.tweens.add({ targets: popup, scale: { from: 0, to: 1}, duration: 300, ease: 'Back.Out', yoyo: true, hold:1000 });
 
                   }
@@ -291,7 +299,7 @@
                const rd = Phaser.Math.Distance.Between(player.body.center.x, player.body.center.y, rx + rw / 2, ry + rh / 2);
                if (rd < 40) {
                   popup.setText('Right Portal?');
-                  this.tweens.add ({targets: popup, scale: { from: 0, to: 1}, duration: 300, ease: 'Back.Out', yoyo: true,})
+                  this.tweens.add ({targets: popup, scale: { from: 0, to: 1}, duration: 300, ease: 'Back.Out', yoyo: true, hold: 1000})
                }
                const[px, py, pw,ph] = pie;
                const pd = Phaser.Math.Distance.Between(player.body.center.x, player.body.center.y, px + pw / 2, py + ph / 2);
@@ -300,9 +308,10 @@
                   this.tweens.add({targets: popup, scale: {from: 0, to: 1}, duration: 300, ease: 'Back.Out', yoyo: true, hold:1000 })
                }
             }
-            if(player.x !== lastX || player.y !== lastY) {
-               lastX = player.x;
+            if((player.x !== lastX || player.y !== lastY) && this.time.now - lastSent > 50) {
+               lastSent = this.time.now;
                lastY = player.y;
+               LastX = player.x;
                socket.emit('move', {x: Math.round(player.x), y: Math.round(player.y)});
             }
          }
@@ -314,7 +323,7 @@
             height: 360,
             pixelArt: true,
             scale: { mode: Phaser.Scale.ENVELOP, autoCenter: Phaser.Scale.CENTER_BOTH },
-            physics: { default: 'arcade', arcade: { debug: true } },
+            physics: { default: 'arcade', arcade: { debug: false } },
             scene: { preload: preload, create: create, update: update }
          };
 
@@ -345,6 +354,8 @@
             const body = scene.add.sprite(0,0, 'penguin');
             const label = scene.add.text(0, -30, p.name, {fontFamily: 'Cicle', fontSize: '12px', color: '#ffffff', stroke: '#000000', strokeThickness: 3}).setOrigin(0.5);
             others[id] = scene.add.container(p.x, p.y,[body,label]);
+            others[id].tx = p.x;
+            others[id].ty = p.y;
          }
          socket.on('currentPlayers', (list) => {
             Object.keys(list).forEach((id) => {
@@ -355,7 +366,7 @@
             addOther(p.id, p);
          });
          socket.on('playerMoved', (p) => {
-            if(others[p.id]) { others[p.id].setPosition(p.x, p.y); }
+            if(others[p.id]) { others[p.id].tx = p.x; others[p.id].ty = p.y; }
          });
          socket.on('playerLeft', (id) => {
             if (others[id]) {
