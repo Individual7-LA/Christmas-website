@@ -263,20 +263,23 @@
             popup = this.add.text(320,180, 'W Gift?', {fontFamily: 'Cicle', fontSize: '32px', color: '#ffffff', stroke: '#000000', strokeThickness: 6});
             popup.setOrigin(0.5).setScrollFactor(0).setScrollFactor(0).setDepth(10).setScale(0);
             scene = this;
+            lastX = player.x;
+            lastY = player.y;
             socket.emit('ready', {x:player.x, y: player.y});
          }
 
          function update() {
             const speed = 120;
             player.setVelocity(0);
-            Object.values(others).forEach((o)=>{
-               o.x +=(o.tx - o.x) * 0.2;
-               o.y += (o.ty - o.y)  * 0.2;
+            Object.values(others).forEach((o) => {
+               if (Math.abs(o.tx-o.x)<0.5 && Math.abs(o.ty - o.y) < 0.5) return;
+               o.x += (o.tx - o.x) * 0.2;
+               o.y += (o.ty - o.y) * 0.2;
             });
             Object.keys(bubbles).forEach((id) => {
                const who = id === socket.id ? player : others[id];
                if (who){
-                  bubble[id].setPosition(who.x,who.y -42);
+                  bubbles[id].setPosition(who.x,who.y -42);
                }
             });
             if(document.activeElement === document.getElementById('chat')) { return;}
@@ -284,8 +287,10 @@
             if (keys.D.isDown) { player.setVelocityX(speed); }
             if (keys.W.isDown) { player.setVelocityY(-speed); }
             if (keys.S.isDown) { player.setVelocityY(speed); }
-            if(area === 'lobby' && Phaser.Input.Keyboard.JustDown(keys.E)) {}
-            if (Phaser.Input.Keyboard.JustDown(keys.E)) {
+            if (player.body.velocity.length() > speed ) {
+               player.body.velocity.normalize().scale(speed);
+            }
+            if (area === 'snowball' && Phaser.Input.Keyboard.JustDown(keys.E)) {
                gifts.forEach(([x,y,w,h]) => {
                   const d = Phaser.Math.Distance.Between(player.body.center.x, player.body.center.y, x + w / 2, y + h / 2);
                   if (d < 40) {
@@ -299,9 +304,8 @@
                if (ld < 40) {
                   popup.setText('Left Portal');
                   this.tweens.add({targets: popup, scale:{from: 0, to: 1}, duration: 300, ease: 'Back.Out', yoyo: true, hold: 1000});
-                  goto('snowball',null,null);
+                  goTo('snowball',null,null);
                }
-               goTo ('snowball', null, null)
                const [rx,ry,rw,rh] = rightPortal;
                const rd = Phaser.Math.Distance.Between(player.body.center.x, player.body.center.y, rx + rw / 2, ry + rh / 2);
                if (rd < 40) {
@@ -315,14 +319,14 @@
                   this.tweens.add({targets: popup, scale: {from: 0, to: 1}, duration: 300, ease: 'Back.Out', yoyo: true, hold:1000 })
                }
             }
-            if( area==='snowball' && Phaser.Input.Keyboar.JustDown(keys.E)) {
-               const back =phaser.Math.Distance.Between(player.x,player.y, map.width / 2, map.width /2,map.height / 2);
+            if( area==='snowball' && Phaser.Input.Keyboard.JustDown(keys.E)) {
+               const back =Phaser.Math.Distance.Between(player.x,player.y, map.width / 2, map.height / 2);
                if (back < 40) { goTo('lobby', 391,170);}
             }
-            if((player.x !== lastX || player.y !== lastY) && this.time.now - lastSent > 50) {
+            if((Math.abs(player.x - lastX) > 2 || Math.abs(player.y - lastY) > 2) && this.time.now - lastSent > 50) {
                lastSent = this.time.now;
                lastY = player.y;
-               LastX = player.x;
+               lastX = player.x;
                socket.emit('move', {x: Math.round(player.x), y: Math.round(player.y)});
             }
          }
@@ -374,7 +378,7 @@
             });
          });
          socket.on('newPlayer', (p) => {
-            addOther(p.id, p);
+            if(!others[p.id]) { addOther(p.id,p); }
          });
          socket.on('playerMoved', (p) => {
             if(others[p.id]) { others[p.id].tx = p.x; others[p.id].ty = p.y; }
@@ -395,16 +399,16 @@
          });
          socket.on('chat', (msg) => {
             if (bubbles[msg.id]) { bubbles[msg.id].destroy();}
-            const b = scene.add.text(0,0,msg.text, {
+            const b = scene.add.text(0,0,msg.text,{
                fontFamily: 'Cicle',
-               fontsize: '14 px',
+               fontSize: '14px',
                color: '#1f3d63',
-               backgroundColor: '#ffffff',
+               background: '#ffffff',
                padding: {x: 10, y:7},
                wordWrap: {width: 150, useAdvancedWrap: true},
-               align: 'center'
+               align: 'center',
                lineSpacing: 2
-            }).setOrigin(0.5).setDeoth(5)
+            }).setOrigin(0.5).setDepth(5);
             bubbles[msg.id] = b;
             scene.time.delayedCall(4000,() => {
                b.destroy();
