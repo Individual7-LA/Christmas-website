@@ -191,7 +191,7 @@
             document.getElementById('servers').style.display = 'none';
             document.getElementById('namePanel').style.display = 'flex';
             document.getElementById('username').focus();
-         }
+         } 
 
          function join() {
             const name = document.getElementById('username').value.trim();
@@ -213,20 +213,24 @@
          let lastY;
          let bubbles = {};
          let lastSent = 0;
+         let map;
+         let walls;
+         let area = 'lobby'
 
          function preload() {
             this.load.image('lobby', 'maps/lobby.png');
             this.load.image('penguin', 'colored-avatars/blue-avatar.png');
+            this.load.image('snowball','maps/snowball.png');
          }
 
          function create() {
-            const map = this.add.image(0, 0, 'lobby').setOrigin(0, 0);
+            map = this.add.image(0, 0, 'lobby').setOrigin(0, 0);
             this.physics.world.setBounds(0, 0, map.width, map.height);
             this.cameras.main.setBounds(0, 0, map.width, map.height);
             player = this.physics.add.sprite(map.width / 2, map.height / 2, 'penguin');
             player.body.setSize(player.width * 0.4, player.height * 0.2);    // hitbox: 40% wide, 20% tall
             player.body.setOffset(player.width * 0.3, player.height * 0.8);  // move hitbox to the feet
-            const walls = this.physics.add.staticGroup();
+            walls = this.physics.add.staticGroup();
             const rects = [
                [601, 84, 13, 8],//R&B_GFT
                [572, 193, 15, 14],//R&Y_GFT
@@ -264,22 +268,19 @@
 
          function update() {
             const speed = 120;
-            player.setVelocity(0);
-            Object.values(others).forEach((id) => {
-               const who = id === socket.id ? player : others[id];
-               if (who) [bubbles[id].setPosition(who.x, who.y - 45)]
+            Object.values(others).forEach((o)=>{
+               o.x +=(o.tx - o.x) * 0.2;
+               o.y += (o.ty - o.y)  * 0,2;
             });
-            Object.keys(bubbles).forEach((id) =>{
-               o.x += (o.tx - o.x) * 0.2 ;
-               o.y += (o.ty - o.y) * 0.2;
-               const who = id === socket.id ? player : others[id];
-               if (who) {bubbles[id].setPosition(who.x, who.y - 45);}
-            });
+            Object.keys(bubbles).forEach((id)) =>{
+               const who = id =sochet.id ? player : others[id] =>
+            }
             if(document.activeElement === document.getElementById('chat')) { return;}
             if (keys.A.isDown) { player.setVelocityX(-speed); }
             if (keys.D.isDown) { player.setVelocityX(speed); }
             if (keys.W.isDown) { player.setVelocityY(-speed); }
             if (keys.S.isDown) { player.setVelocityY(speed); }
+            if(area === 'lobby' && Phaser.Input.Keyboard.JustDown(keys.E)) {}
             if (Phaser.Input.Keyboard.JustDown(keys.E)) {
                gifts.forEach(([x,y,w,h]) => {
                   const d = Phaser.Math.Distance.Between(player.body.center.x, player.body.center.y, x + w / 2, y + h / 2);
@@ -295,6 +296,7 @@
                   popup.setText('Left Portal');
                   this.tweens.add({targets: popup, scale:{from: 0, to: 1}, duration: 300, ease: 'Back.Out', yoyo: true, hold: 1000});
                }
+               goTo ('snowball', null, null)
                const [rx,ry,rw,rh] = rightPortal;
                const rd = Phaser.Math.Distance.Between(player.body.center.x, player.body.center.y, rx + rw / 2, ry + rh / 2);
                if (rd < 40) {
@@ -307,6 +309,10 @@
                   popup.setText('Pie');
                   this.tweens.add({targets: popup, scale: {from: 0, to: 1}, duration: 300, ease: 'Back.Out', yoyo: true, hold:1000 })
                }
+            }
+            if( area==='snowball' && Phaser.Input.Keyboar.JustDown(keys.E)) {
+               const back =phaser.Math.Distance.Between(player.x,player.y, map.width / 2, map.width /2,map.height / 2);
+               if (back < 40) { goTo('lobby', 391,170);}
             }
             if((player.x !== lastX || player.y !== lastY) && this.time.now - lastSent > 50) {
                lastSent = this.time.now;
