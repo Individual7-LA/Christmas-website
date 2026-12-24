@@ -55,6 +55,21 @@
             font-family: 'Cicle';
             outline: none;
          }
+         #piePanel {
+            display:none;
+            position:fixed;
+            top: 50%;
+            left: 50%;
+            transform:translate(-50%, -50%);
+            z-index:5;
+            background: white;
+            border: 3px solid #8fd3ff;
+            border-radius: 16px;
+            padding: 20px;
+            font-family: 'Cicle';
+            color:#1f3d63;
+            text-align:center; 
+         }
          .server{
             display: flex;
             align-items: center;
@@ -273,8 +288,8 @@
             player.setVelocity(0);
             Object.values(others).forEach((o) => {
                if (Math.abs(o.tx-o.x)<0.5 && Math.abs(o.ty - o.y) < 0.5) return;
-               o.x += (o.tx - o.x) * 0.2;
-               o.y += (o.ty - o.y) * 0.2;
+               o.x += (o.tx - o.x) * 0.65;
+               o.y += (o.ty - o.x) * 0.65;
             });
             Object.keys(bubbles).forEach((id) => {
                const who = id === socket.id ? player : others[id];
@@ -323,7 +338,7 @@
                const back =Phaser.Math.Distance.Between(player.x,player.y, map.width / 2, map.height / 2);
                if (back < 40) { goTo('lobby', 391,170);}
             }
-            if((Math.abs(player.x - lastX) > 2 || Math.abs(player.y - lastY) > 2) && this.time.now - lastSent > 50) {
+            if((player.x !== lastX || player.y !== lastY) && this.time.now - lastSent > 25) {
                lastSent = this.time.now;
                lastY = player.y;
                lastX = player.x;
