@@ -70,6 +70,29 @@
             color:#1f3d63;
             text-align:center; 
          }
+         #piePassword{
+            padding:10px;
+            font-family:'Cicle';
+            color:#1f3d63;
+            text-align:center;
+         }
+         #piePassword{
+            padding:10px;
+            border:2px solid #8fd3ff;
+            border-radius:999px;
+            margin:8px;
+
+         }
+         #musicPlayer{
+            display:none;
+            position:fixed;
+            top:12px;
+            right:12px;
+            width:200px;
+            height:200px;
+            z-index:4;
+            border:0;
+         }
          .server{
             display: flex;
             align-items: center;
@@ -197,6 +220,13 @@
       <div id = "room" style="display:none">
          <div id = "log"></div>
          <input id = "chat" placeholder = "Click to chat" maxLength="60">
+         <div id="piePanel">
+            <p> What is the secret of the pie?</p>
+            <input id = "piePassword" placeholder="Password">
+            <button onclick="submitPiePassword()">Enter</button>
+            <button onclick="closePiePanel()">Cancel</button>
+         </div>
+         <iframe id ="musicPlayer" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
       </div>
       <script>
          const socket = io();
@@ -207,6 +237,24 @@
             document.getElementById('namePanel').style.display = 'flex';
             document.getElementById('username').focus();
          } 
+         function openPiePanel() {
+            document.getElementById('piePanel').style.display = 'block';
+            document.getElementById('piePassword').value = '';
+            document.getElementById('piePaassword').focus();
+         }
+         function closePiePanel(){
+            document.getElementById('piePanel').style.display = 'none';
+            document.getElementById('piePassword').blur();
+         }
+         function submitPiePassword() {
+            const answer = document.getElementById('piePassword').value.trim().toLowerCase();
+            if(answer !== 'freshmint') {
+               alert('Wrong password');
+               return;
+            }
+            const music = document.getElementById('musicPlayer');
+            music.src
+         }
 
          function join() {
             const name = document.getElementById('username').value.trim();
