@@ -91,7 +91,9 @@
             width:200px;
             height:200px;
             z-index:4;
-            border:0;
+            border:3px solid #8fd3ff;
+            border-radius: 12px;
+            overflow:hidden;
          }
          .server{
             display: flex;
@@ -253,8 +255,13 @@
                return;
             }
             const music = document.getElementById('musicPlayer');
-            music.src
+            music.src = "https://www.youtube.com/embed/qbpFXNlCSvQ?autoplay=1";
+            music.style.display = 'block';
+            closePiePanel();
          }
+         document.getElementById('piePassword').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {submitPiePassword();}
+         })
 
          function join() {
             const name = document.getElementById('username').value.trim();
@@ -353,7 +360,7 @@
             if (player.body.velocity.length() > speed ) {
                player.body.velocity.normalize().scale(speed);
             }
-            if (area === 'snowball' && Phaser.Input.Keyboard.JustDown(keys.E)) {
+            if (area === 'lobby' && Phaser.Input.Keyboard.JustDown(keys.E)) {
                gifts.forEach(([x,y,w,h]) => {
                   const d = Phaser.Math.Distance.Between(player.body.center.x, player.body.center.y, x + w / 2, y + h / 2);
                   if (d < 40) {
@@ -378,11 +385,10 @@
                const[px, py, pw,ph] = pie;
                const pd = Phaser.Math.Distance.Between(player.body.center.x, player.body.center.y, px + pw / 2, py + ph / 2);
                if (pd < 40) {
-                  popup.setText('Pie');
-                  this.tweens.add({targets: popup, scale: {from: 0, to: 1}, duration: 300, ease: 'Back.Out', yoyo: true, hold:1000 })
+                  openPiePanel();
                }
             }
-            if( area==='snowball' && Phaser.Input.Keyboard.JustDown(keys.E)) {
+            if( area==='lobby' && Phaser.Input.Keyboard.JustDown(keys.E)) {
                const back =Phaser.Math.Distance.Between(player.x,player.y, map.width / 2, map.height / 2);
                if (back < 40) { goTo('lobby', 391,170);}
             }
