@@ -12,6 +12,7 @@ let round ={
    id: 0,
    startedAt: 0,
    entrants: new Set(),
+   hadMultiplePlayers: false,
    timeout: null
 };
 let snowballs ={};
@@ -32,6 +33,7 @@ function startRound(){
    round.id++;
    round.startedAt = Date.now();
    round.entrants = new Set();
+   round.hadMultiplePlayers = false;
 
    io.emit('roundStarted', {duration: 600000});
 
@@ -41,6 +43,26 @@ function startRound(){
 }
 function endRound(reason,winner = null) {
    if(!round.active) return;
+   
+   round.active = false;
+
+   clearTimeout(round.timeout);
+   round.timeout = null;
+   io.emit('roundEnded', {
+      reason: reason,
+      winner: winner
+   });
+
+   snowballs = {};
+}
+function checkWinner() {
+   if(!round.active || !round.hadMultiplePlayers) return;
+   const remaining = [...round.entrants].filter(id =>
+      list[id] && list[id].area === 'snowball'
+   );
+   if (remaining.length === 1) {
+      endBound('winner',list[reamaining[0]].name);
+   }
 }
 
 io.on('connection',(socket) =>{
