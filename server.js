@@ -40,7 +40,7 @@ socket.on('ready',(pos) => {
    socket.to('lobby').emit('newPlayer', { id: socket.id, name: socket. data. name, x: pos.x, y: pos.y});
 });
 socket.on('area', (a) => {
-   if (!list[socket.id]) {return;}
+   if (!socket.data.joined || !list[socket.id]) {return;}
    if (a.name !== 'lobby' && a.name !== 'snowball') { return; }
    socket.to(socket.data.area).emit('playerLeft', socket.id);
    socket.leave(socket.data.area);

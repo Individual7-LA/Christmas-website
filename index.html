@@ -228,7 +228,7 @@
             <button onclick="submitPiePassword()">Enter</button>
             <button onclick="closePiePanel()">Cancel</button>
          </div>
-         <iframe id ="musicPlayer" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+         <div id="musicPlayer"></div>
       </div>
       <script>
          const socket = io();
@@ -287,6 +287,8 @@
          let walls;
          let area = 'lobby'
 
+         
+
          function preload() {
             this.load.image('lobby', 'maps/lobby.png');
             this.load.image('penguin', 'colored-avatars/blue-avatar.png');
@@ -344,7 +346,7 @@
             Object.values(others).forEach((o) => {
                if (Math.abs(o.tx-o.x)<0.5 && Math.abs(o.ty - o.y) < 0.5) return;
                o.x += (o.tx - o.x) * 0.65;
-               o.y += (o.ty - o.x) * 0.65;
+               o.y += (o.ty - o.y) * 0.65;
             });
             Object.keys(bubbles).forEach((id) => {
                const who = id === socket.id ? player : others[id];
