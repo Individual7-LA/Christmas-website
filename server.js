@@ -7,6 +7,17 @@ const server = http.createServer(app);
 const io = new Server(server);
 let players = 0;
 let list = {};
+let round ={
+   active:false,
+   id: 0,
+   startedAt: 0,
+   entrants: new Set(),
+   timeout: null
+};
+let snowballs ={};
+let nextSnowballId = 1;
+
+
 function playersIn(area) {
    const out = {};
    Object.keys(list).forEach((id) => {
@@ -14,6 +25,24 @@ function playersIn(area) {
    });
    return out;
 }
+function startRound(){
+   if(round.active) return;
+
+   round.active = true;
+   round.id++;
+   round.startedAt = Date.now();
+   round.entrants = new Set();
+
+   io.emit('roundStarted', {duration: 600000});
+
+   round.timeout = setTimeout(() => {
+      endRound('time');
+}, 600000);
+}
+function endRound(reason,winner = null) {
+   if(!round.active) return;
+}
+
 io.on('connection',(socket) =>{
    socket.emit('count',players);
 
@@ -47,10 +76,22 @@ socket.on('area', (a) => {
    socket.data.area = a.name;
    socket.join(a.name);
    list[socket.id].area = a.name;
+   if(a.name ==='snowball') {
+      if (!round.active) {
+         startRound();
+      }
+      round.entrants.add(socket.id)
+   }
    list[socket.id].x = a.x;
    list[socket.id].y = a.y;
    socket.emit('currentPlayers', playersIn(a.name));
    socket.to(a.name).emit('newPlayer', {id: socket.id, name: socket.data.name, x: a.x, y: a.y });
+   if(a.name === 'snowball') {
+      socket.emit('roundInfo',{
+         staredAt: round.startedAt,
+         duration: 600000
+      })
+   }
 
 });
 socket.on('move', (pos) => {
