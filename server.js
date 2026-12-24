@@ -98,11 +98,19 @@ socket.on('area', (a) => {
    socket.data.area = a.name;
    socket.join(a.name);
    list[socket.id].area = a.name;
-   if(a.name ==='snowball') {
-      if (!round.active) {
-         startRound();
+   if(a.name === 'snowball') {
+      if(a.name === 'snowball') {
+         if(!round.active) {
+            startRound();
+         }
+         
+         round.entrants.add(socket.id);
+
+         if(round.entrants.size >= 2) {
+            round.hadMultiplePlayers = true;
+
+         }
       }
-      round.entrants.add(socket.id)
    }
    list[socket.id].x = a.x;
    list[socket.id].y = a.y;
@@ -116,6 +124,11 @@ socket.on('area', (a) => {
    }
 
 });
+socket.on('throwSnowball', (target) => {
+   if(!round.active) return;
+   if(!round.entrants.has(socket.id)) return;
+   
+})
 socket.on('move', (pos) => {
    if (!list[socket.id]) { return;}
    list[socket.id].x = pos.x;
@@ -127,15 +140,21 @@ socket.on('chat', (text) => {
    text = String(text).slice(0,60);
    io.to(socket.data.area).emit('chat',{ id: socket.id, text: text});
 });
-socket.on('disconnect',() =>{
-   if (socket.data.joined) {
+socket.on('disconnect', () => {
+   if(socket.data.joined) {
       players--;
-      io.emit('count',players)
-      delete list[socket.id];
-            io.to(socket.data.area).emit('playerLeft', socket.id);
-   }});
-});
+      io.emit('count', players);
 
+      delete list[socket.id];
+
+      io,to(socket.data.area).emit('playerLeft', socket.id);
+
+      if(round.entrants.has(socket.id)) {
+         checkWinner();
+      }
+
+   }
+})
 
 
 const PORT = process.env.PORT || 3000;
