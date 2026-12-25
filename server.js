@@ -214,9 +214,15 @@ setInterval(() => {
 
    });
    if (hitId) {
-      console.log
+      console.log(list[hitId].name + ' got hit');
+      io.to('snowball').emit('snowballHit', { id: ball.id, target: hitId});
+      delete snowballs[ball.id];
+   } else if(now- ball.createdAt > LIFETIME) {
+      io.to('snowball').emit('snowballRemoved', ball.id);
+      delete snowballs[ball.id];
+   
    }
-})
+}, Tick);
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => console.log('running on '+ PORT));
