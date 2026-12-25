@@ -102,14 +102,9 @@ socket.on('area',(a) => {
    list[socket.id].area = a.name;
 
    if (a.name === 'snowball') {
-      if (!round.active) {
-         startRound();
-      }
-   }
-   round.entrants.add();
-
-   if (round.entrants.SIZE >= 2) {
-      round.hadMultiplePlayers = true;
+      if (!round.active) startRound();
+      round.entrants.add(socket.id);
+      if(round.entrants.size >= 2) round.hadMultiplePlayers = true;
    }
 
    list[socket.id].x = a.x;
@@ -120,11 +115,14 @@ socket.on('area',(a) => {
    socket.to(a.name).emit('newPlayer', {
       id: socket.id,
       name: socket.data.name,
-      x: a.x,
+      x: a.x, 
       y: a.y
    });
    if(a.name === 'snowball') {
-      socket.emit  
+      socket.emit('roundInfo', {
+         startedAt:round.startedAt,
+         duration: 600000
+      })
    }
 
 
@@ -133,10 +131,10 @@ socket.on('area',(a) => {
 socket.on('throwSnowball', (target) => {
    if(!round.active) return;
    if(!round.entrants.has(socket.id)) return;
-   if(!list[socket.id] || !Number.isFinite(target.y)) return;
+   if(!list[socket.id] || list[socket.id].area !== 'snowball')return;
    if(!Number.isFinite(target.x) || !Number.isFinite(target.y)) return;
 
-   const now = Date.now();
+   const now = Date.now(); 
 
    if (now - (socket.data.lastSnowballAt || 0) < 500) return;
 
@@ -168,13 +166,7 @@ socket.on('throwSnowball', (target) => {
       y: player.y,
       vx: (dx / distance) * 450,
       vy: (dy / distance) *450,
-      createAt: now
-   });
-   io.to('snowball').emit('snowballCreated', {
-      id: id,
-      x: player.x,
-      y: player.y,
-      owner: socket.id
+      createdAt: now
    });
 });
 socket.on('move', (pos) => {
@@ -195,7 +187,7 @@ socket.on('disconnect', () => {
 
       delete list[socket.id];
 
-      io,to(socket.data.area).emit('playerLeft', socket.id);
+      io.to(socket.data.area).emit('playerLeft', socket.id);
 
       if(round.entrants.has(socket.id)) {
          checkWinner();
@@ -203,7 +195,28 @@ socket.on('disconnect', () => {
 
    }
 })
+});
+const TICK = 30;
+const HIT_RADIUS = 25;
+const LIFETIME = 1500;
 
+setInterval(() => {
+   const now = Date.now();
+
+   Object.values(snowballs).forEach((ball) => {
+      ball.x += ball.vx * (TICK / 1000);
+      ball.y += ball.vy * (TICK / 1000);
+
+      const hitId = [...round.entrants].find((id) =>
+      id !== ball.owner &&
+      list[id] && list[id].area === 'snowball' &&
+      Math.hypot(list[id].x - ball.x, list[id].y -ball.y)) < HIT_RADIUS
+
+   });
+   if (hitId) {
+      console.log
+   }
+})
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => console.log('running on '+ PORT));
