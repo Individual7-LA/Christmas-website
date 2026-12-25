@@ -222,7 +222,7 @@ setInterval(() => {
       delete snowballs[ball.id];
    
    }
-}, Tick);
+}, TICK); 
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => console.log('running on '+ PORT));

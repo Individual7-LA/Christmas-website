@@ -301,6 +301,7 @@
          let map;
          let walls;
          let area = 'lobby'
+         let balls = {};
 
 
 
@@ -338,8 +339,16 @@
             player.setCollideWorldBounds(true);
             this.cameras.main.startFollow(player);
             keys = this.input.keyboard.addKeys('W,A,S,D,E', false);
-            this.input.on('pointerdown', (p) => console.log(Math.round(p.worldX), Math.round(p.worldY)));
-            gifts = [
+            const g = this.add.graphics();
+               art.forEach((row, y) => [...row].forEach((c, x) => {
+               if (c === '.') return;
+               g.fillStyle(c === 'B' ? 0x2f7fd6 : 0xffffff);
+               g.fillRect(x * 2, y * 2, 2, 2);
+            }));
+
+this.input.on('pointerdown', (p) => {
+   if (area === 'snowball') socket.emit('throwSnowball', { x: p.worldX, y: p.worldY });
+});
                [601, 84, 13, 8], //R&B_GFT
                [572, 193, 15, 14],//R&Y_GFT
                [890,463, 14, 11] //GRN&YEL_Tree_GFT
