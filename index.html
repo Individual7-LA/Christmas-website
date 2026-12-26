@@ -511,41 +511,40 @@
             e.target.value = '';
             e.target.blur();
          });
-         socket.on('chat', (msg) => {
-            if (bubbles[msg.id]) { bubbles[msg.id].destroy();}
-            const b = scene.add.text(0,0,msg.text,{
-               fontFamily: 'Cicle',
-               fontSize: '14px',
-               color: '#1f3d63',
-               background: '#ffffff',
-               padding: {x: 10, y:7},
-               wordWrap: {width: 150, useAdvancedWrap: true},
-               align: 'center',
-               lineSpacing: 2
-            }).setOrigin(0.5).setDepth(5);
-            bubbles[msg.id] = b;
-            scene.time.delayedCall(4000,() => {
-               b.destroy();
-               if(bubbles[msg.id] === b) {delete bubbles[msg.id];}
-
-            })
-            function removeBall(id) {
-               if (balls[id]) {balls[id];}
-            }
-            socket.on
-         function goTo(name,x,y){
-            area = name;
-            map.setTexture(name);
-            scene.physics.world.setBounds(0, 0, map.width,map.height);
-            scene.cameras.main.setBounds(0,0, map.width, map.height)
-            walls.children.each((w) => {w.body.enable = name === 'lobby';});
-            player.setPosition(x ?? map.width / 2,y ?? map.height /2);
-            Object.values(others).forEach((o) => o.destroy());
-            others = {}
-            Object.values(bubbles).forEach((b) => b.destroy());
-            bubbles = {};
-            socket.emit("area", {name:name, x: Math.round(player.x), y: Math.round(player.y)});
+        socket.on('chat', (msg) => {
+         if(bubbles[msg.id]) { bubbles[msg.id].destroy();}
+         const b = scene.add.text(0,0.msg.test, {
+            fontFamily: 'Cicle', fontSize: '14px', color: '#1fed63', background: '#ffffff',
+            padding: {x: 10, y: 7}, wordWrap: {width: 150, useAdvancedWrap: true},
+            align: 'center', lineSpacing: 2
+         }).setOrigin(0.5).setDepth(5);
+         bubbles[msg.id] = b;
+         scene.time.delayedCall(4000,() =>  {
+            b.destroy();
+            if(bubbles[msg.id] === b) {delete bubbles[msg.id];}
+         });
+        });
+        function removeBall(id) {
+         if(balls[id]) { balls[id].destroy(); delete balls[id];}
+        } 
+        function showMessage(text) {
+         popup.setText(text);
+         scene.tweens.add.image(s.x, s.y, 'ball').setDepth(4);
+         b.vx = s.vx;
+         b.vy = s.vy;
+         balls[s.id] = b;
+        }
+        socket.on('snowballRemoved', removeBall);
+        socket.on('snowballHit', (h) => {
+         removeBall(h.id);
+         if (h.target === socket.id) {
+            goTo('lobby', null, null);
+            showMessage('You got hit!')
          }
+        });
+        socket.on('roundEnded', (r) => {
+         
+        })
       </script>
    </body>
 </html>
