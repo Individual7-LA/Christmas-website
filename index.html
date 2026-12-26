@@ -339,20 +339,34 @@
             player.setCollideWorldBounds(true);
             this.cameras.main.startFollow(player);
             keys = this.input.keyboard.addKeys('W,A,S,D,E', false);
-            const g = this.add.graphics();
-               art.forEach((row, y) => [...row].forEach((c, x) => {
-               if (c === '.') return;
-               g.fillStyle(c === 'B' ? 0x2f7fd6 : 0xffffff);
-               g.fillRect(x * 2, y * 2, 2, 2);
-            }));
 
-this.input.on('pointerdown', (p) => {
-   if (area === 'snowball') socket.emit('throwSnowball', { x: p.worldX, y: p.worldY });
-});
-               [601, 84, 13, 8], //R&B_GFT
-               [572, 193, 15, 14],//R&Y_GFT
-               [890,463, 14, 11] //GRN&YEL_Tree_GFT
-            ];
+            const art = ['..BBBB..', '.BWWWWB.', 'BWWWWWWB', 'BWWWWWWB',
+             'BWWWWWWB', 'BWWWWWWB', '.BWWWWB.', '..BBBB..'];
+             const g = this.add.graphics();
+             art.forEach((row, y) => [...row].forEach((c, x) => {
+               if (c === '.') return;
+               g.fillStyle(c === 'B' ? 0x2f7fd6: 0xffffff);
+               g.fillRect(x * 2, y * 2, 2, 2);
+             }));
+             
+             g.generateTexture('ball',16,16);
+             g.destroy();
+
+             this.input.on('pointerdown', (p) => {
+               if (area === 'snowball') socket.emit('throwSnowball', {x: p.worldX, y: p.worldY});
+             });
+
+             gifts = [
+               [601, 84, 13, 8],
+               [572, 193, 15,14],
+               [890,463, 14, 11]
+             ]
+
+
+
+
+
+
             leftPortal = [374, 122, 35, 25]; //L_Port
             rightPortal = [640, 131, 34, 21]; //R Port
             pie = [507, 100, 35, 16]; //Pie
@@ -364,7 +378,12 @@ this.input.on('pointerdown', (p) => {
             socket.emit('ready', {x:player.x, y: player.y});
          }
 
-         function update() {
+         function update(time,delta) { 
+            Object.values(balls).forEach((b) => {
+               b.x += b.vx * delta /1000;
+               b.y += b.vy * delta / 1000;
+            });
+
             const speed = 120;
             player.setVelocity(0);
             Object.values(others).forEach((o) => {
@@ -510,7 +529,10 @@ this.input.on('pointerdown', (p) => {
                if(bubbles[msg.id] === b) {delete bubbles[msg.id];}
 
             })
-         });
+            function removeBall(id) {
+               if (balls[id]) {balls[id];}
+            }
+            socket.on
          function goTo(name,x,y){
             area = name;
             map.setTexture(name);
