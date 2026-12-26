@@ -302,6 +302,8 @@
          let walls;
          let area = 'lobby'
          let balls = {};
+         let roundEnds = 0;
+         let timerText;
 
 
 
@@ -372,6 +374,9 @@
             pie = [507, 100, 35, 16]; //Pie
             popup = this.add.text(320,180, 'W Gift?', {fontFamily: 'Cicle', fontSize: '32px', color: '#ffffff', stroke: '#000000', strokeThickness: 6});
             popup.setOrigin(0.5).setScrollFactor(0).setScrollFactor(0).setDepth(10).setScale(0);
+            timerText = this.add.text(320, 40, '', {fontFamily:'Cicle', fontSize: '24px', color: '#ffffff', stroke: '#000000', strokeThickness: 5});
+            timerText.setOrigin(0.5).setScrollFactor(0).setDepth(10);
+
             scene = this;
             lastX = player.x;
             lastY = player.y;
@@ -383,6 +388,10 @@
                b.x += b.vx * delta /1000;
                b.y += b.vy * delta / 1000;
             });
+            const left = Math.max(0, Math.ceil((roundEnds - Date.now()) / 1000));
+            const secs = String(left % 60).padStart(2, '0');
+            timerText.setText(area === 'snowball' ? Math.floor(left/ 60) + ':' + secs : '');
+
 
             const speed = 120;
             player.setVelocity(0);
@@ -543,8 +552,25 @@
          }
         });
         socket.on('roundEnded', (r) => {
-         
-        })
+         Object.keys(balls).forEach(removeBall);
+         if(area === 'snowball') goTo('lobby',null, null);
+         snowMessage(r.winner ? r.winner + 'wins!' : "Time's up")
+        });
+        socket.io('roundInfo'),(r)=> {roundEnds = r.startedAt + r.duration;};
+        function goTo(name,x,y){
+         area = name;
+         map.setTexture(name);
+         scene.physical.world.setBounds(0,0,map.width,map.height);
+         scene.cameras.main.setBound(0,0, map.width, map.heigh);
+         walls.children.each((w) => {w.body.enable = name === 'lobby';});
+         player.setPostition(x ?? map.width / 2,y ?? map.height / 2);
+         Object.values(others).forEach((o) => o.destroy());
+         others = {};
+         Object.values(bubbles).forEach((b) => b.destroy());
+         bubbles ={};
+         Object.keys(balls).forEach(removeBall);
+         socket.emit('area', {name:name, x: Math.round(player.x), y:Math.round(player.y)});
+        }
       </script>
    </body>
 </html>
