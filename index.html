@@ -104,6 +104,11 @@
             margin: 4px;
          }
 
+         #giftScreen{
+            position: fixed; inset: 0; z-index: 10;
+            flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+            background: rgba(27,58,107,0.95); color: white; font-family: 'Cicle';
+         }
          #musicPlayer{
             display:none;
             position:fixed;
@@ -248,6 +253,12 @@
             <input id = "piePassword" placeholder="Password">
             <button onclick="submitPiePassword()">Enter</button>
             <button onclick="closePiePanel()">Cancel</button>
+         </div>
+         <iframe id="musicPlayer" allow="autoplay"></iframe>
+         <div id="giftScreen" style="display:none">
+            <h2>You got:</h2>
+            <div id="giftContent"></div>
+            <button onclick="closeGift()">Close</button>
          </div>
          <div id="snowballInvite">
          <h2>Snowball fight!</h2>
