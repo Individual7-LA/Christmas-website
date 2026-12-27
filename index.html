@@ -249,7 +249,7 @@
             <button onclick="submitPiePassword()">Enter</button>
             <button onclick="closePiePanel()">Cancel</button>
          </div>
-         <div id="snowballInvite"></div>
+         <div id="snowballInvite">
          <h2>Snowball fight!</h2>
          <p>A round just started</p>
          <button onclick ="joinSnowball()">Join </button>
@@ -388,7 +388,7 @@
             lastX = player.x;
             lastY = player.y;
             socket.emit('ready', {x:player.x, y: player.y});
-         }
+            } 
 
          function update(time,delta) { 
             Object.values(balls).forEach((b) => {
@@ -398,8 +398,8 @@
             const left = Math.max(0, Math.ceil((roundEnds - Date.now()) / 1000));
             const secs = String(left % 60).padStart(2, '0');
             const teams = Object.values(others).map((o) => o.team).concat(myTeam);
-            const score = 'Red' + teams.filter((t) => t === 'red').length + ' Blue ' +teams.filter((t) => t === 'blue').length;
-            timerText.setText.setText(area === 'snowball' ? Math.floor(left / 60) + ':' + secs + '\n' + score : '');
+            const score = 'Red ' + teams.filter((t) => t === 'red').length + ' Blue ' +teams.filter((t) => t === 'blue').length;
+            timerText.setText(area === 'snowball' ? Math.floor(left / 60) + ':' + secs + '\n' + score : '');
 
             const speed = 120;
             player.setVelocity(0);
