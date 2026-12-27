@@ -19,6 +19,11 @@ let round ={
 };
 let snowballs ={};
 let nextSnowballId = 1;
+const WAIT = 60000;
+function sendInvite(socket) {
+   const wait = round.startedAt - Date.now();
+   if (round.active && wait > 0) socket.emit('roundStarted', { wait: wait });
+}
 
 
 function playersIn(area) {
@@ -33,18 +38,19 @@ function startRound(){
 
    round.active = true;
    round.id++;
-   round.startedAt = Date.now();
+   round.startedAt = Date.now() + WAIT;
    round.entrants = new Set();
    round.teams = {};
    round.out = new Set();
    round.hadBothTeams = false;
 
-   io.emit('roundStarted', {duration: 600000});
+   io.emit('roundStarted', { wait: WAIT });
+   setTimeout(checkWinner, WAIT);
 
    round.timeout = setTimeout(() => {
       const red = standing('red'), blue = standing('blue');
       endRound('time', red === blue ? null : red > blue ? 'Red' : 'Blue');
-}, 600000);
+}, WAIT + 600000);
 }
 function endRound(reason,winner = null) {
    if(!round.active) return;
@@ -68,7 +74,7 @@ function standing(team) {
    ).length;
 }
 function checkWinner() {
-   if(!round.active || !round.hadBothTeams) return;
+   if (!round.active || !round.hadBothTeams || Date.now() < round.startedAt) return;
    const red = standing('red'), blue = standing('blue');
    if (red === 0 || blue === 0) {
       endRound('winner', red ? 'Red' : blue ? 'Blue' : null);
@@ -99,6 +105,7 @@ socket.on('ready',(pos) => {
    list[socket.id] = { name: socket.data.name, x: pos.x, y: pos.y, area:'lobby'};
    socket.emit('currentPlayers', playersIn('lobby'));
    socket.to('lobby').emit('newPlayer', { id: socket.id, name: socket. data. name, x: pos.x, y: pos.y});
+   sendInvite(socket);
 });
 socket.on('area',(a) => {
    if(!socket.data.joined || !list[socket.id]) {return;}
@@ -145,26 +152,28 @@ socket.on('area',(a) => {
       id: socket.id,
       name: socket.data.name,
       team: team,
-      x: a.x,
+      x: a.x, 
       y: a.y
    });
    if(a.name === 'snowball') {
       socket.emit('roundInfo', {
          startedAt:round.startedAt,
-         duration: 600000
+         wait: Math.max(0, round.startedAt - Date.now()), duration: 600000
       })
    }
    if (a.name === 'lobby') checkWinner();
+   if (a.name === 'lobby') sendInvite(socket);
 
 })
 socket.on('throwSnowball', (target) => {
    if(!round.active) return;
+   if (Date.now() < round.startedAt) return;
    if(!round.entrants.has(socket.id)) return;
    if(round.out.has(socket.id)) return;
    if(!list[socket.id] || list[socket.id].area !== 'snowball')return;
    if(!Number.isFinite(target.x) || !Number.isFinite(target.y)) return;
 
-   const now = Date.now();  
+   const now = Date.now(); 
 
    if (now - (socket.data.lastSnowballAt || 0) < 500) return;
 
@@ -240,23 +249,23 @@ setInterval(() => {
 
       // only the other team can be hit
       const hitId = [...round.entrants].find((id) =>
-         round.teams[id] !== ball.team && !round.out.has(id) &&
-         list[id] && list[id].area === 'snowball' &&
-         Math.hypot(list[id].x - ball.x, list[id].y - ball.y) < HIT_RADIUS
-      );
+      round.teams[id] !== ball.team && !round.out.has(id) &&
+      list[id] && list[id].area === 'snowball' &&
+      Math.hypot(list[id].x - ball.x, list[id].y - ball.y) < HIT_RADIUS
+   );
 
-      if (hitId) {
-         console.log(list[hitId].name + ' got hit');
-         io.to('snowball').emit('snowballHit', { id: ball.id, target: hitId });
-         delete snowballs[ball.id];
-         round.out.add(hitId);
-         checkWinner();
+   if (hitId) {
+      console.log(list[hitId].name + ' got hit');
+      io.to('snowball').emit('snowballHit', { id: ball.id, target: hitId });
+      delete snowballs[ball.id];
+      round.out.add(hitId);
+      checkWinner();
       } else if (now - ball.createdAt > LIFETIME) {
-         io.to('snowball').emit('snowballRemoved', ball.id);
-         delete snowballs[ball.id];
-      }
+      io.to('snowball').emit('snowballRemoved', ball.id);
+      delete snowballs[ball.id];
+   }
    });
-}, TICK);
+}, TICK); 
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => console.log('running on '+ PORT));

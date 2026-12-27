@@ -314,6 +314,8 @@
          let area = 'lobby'
          let balls = {};
          let roundEnds = 0;
+         let fightAt = 0;
+         let inviteTimer;
          let timerText;
          const TEAM_COLORS = { red: '#ff6b6b', blue: '#6bb8ff' };
          let myTeam;
@@ -388,7 +390,7 @@
             lastX = player.x;
             lastY = player.y;
             socket.emit('ready', {x:player.x, y: player.y});
-            } 
+         }
 
          function update(time,delta) { 
             Object.values(balls).forEach((b) => {
@@ -399,7 +401,8 @@
             const secs = String(left % 60).padStart(2, '0');
             const teams = Object.values(others).map((o) => o.team).concat(myTeam);
             const score = 'Red ' + teams.filter((t) => t === 'red').length + ' Blue ' +teams.filter((t) => t === 'blue').length;
-            timerText.setText(area === 'snowball' ? Math.floor(left / 60) + ':' + secs + '\n' + score : '');
+            const wait = Math.ceil((fightAt - Date.now()) / 1000);
+            timerText.setText(area !== 'snowball' ? '' : (wait > 0 ? 'Starts in ' + wait : Math.floor(left / 60) + ':' + secs) + '\n' + score);
 
             const speed = 120;
             player.setVelocity(0);
@@ -422,6 +425,7 @@
             if (player.body.velocity.length() > speed ) {
                player.body.velocity.normalize().scale(speed);
             }
+            if (area === 'snowball' && Date.now() < fightAt) player.setVelocity(0);
             if (area === 'lobby' && Phaser.Input.Keyboard.JustDown(keys.E)) {
                gifts.forEach(([x,y,w,h]) => {
                   const d = Phaser.Math.Distance.Between(player.body.center.x, player.body.center.y, x + w / 2, y + h / 2);
@@ -584,10 +588,14 @@
          if (area === 'snowball') goTo('lobby',null,null);
          showMessage(r.winner ? r.winner + ' team wins!' : "It's a tie!");
         })
-        socket.on('roundInfo', (r) => { roundEnds = r.startedAt + r.duration; });
+        socket.on('roundInfo', (r) => { fightAt = Date.now() + r.wait; roundEnds = fightAt + r.duration; });
        
-        socket.on('roundStarted', () => {
-         if(scene && area === 'lobby') document.getElementById('snowballInvite').classList.add('show');
+        socket.on('roundStarted', (r) => {
+         if (scene && area === 'lobby') {
+            document.getElementById('snowballInvite').classList.add('show');
+            clearTimeout(inviteTimer);
+            inviteTimer = setTimeout(hideInvite, r.wait);
+         }
         });
         socket.on('roundEnded', hideInvite);
         function hideInvite(){
