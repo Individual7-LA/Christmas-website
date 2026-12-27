@@ -300,6 +300,17 @@
             if (e.key === 'Enter') {submitPiePassword();}
          })
 
+         // 20 possible gifts. Put text, links or images between the quotes.
+         const GIFTS = Array.from({ length: 20 }, (_, i) => ({ name: 'Gift ' + (i + 1), html: '' }));
+         function openGift() {
+            const gift = GIFTS[Math.floor(Math.random() * GIFTS.length)];
+            document.getElementById('giftContent').innerHTML = '<h1>' + gift.name + '</h1>' + gift.html;
+            document.getElementById('giftScreen').style.display = 'flex';
+         }
+         function closeGift() {
+            document.getElementById('giftScreen').style.display = 'none';
+         }
+
          function join() {
             const name = document.getElementById('username').value.trim();
             if (name === '') {return; }
