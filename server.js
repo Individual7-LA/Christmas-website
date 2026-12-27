@@ -12,7 +12,9 @@ let round ={
    id: 0,
    startedAt: 0,
    entrants: new Set(),
-   hadMultiplePlayers: false,
+   teams: {},
+   out: new Set(),
+   hadBothTeams: false,
    timeout: null
 };
 let snowballs ={};
@@ -33,12 +35,15 @@ function startRound(){
    round.id++;
    round.startedAt = Date.now();
    round.entrants = new Set();
-   round.hadMultiplePlayers = false;
+   round.teams = {};
+   round.out = new Set();
+   round.hadBothTeams = false;
 
    io.emit('roundStarted', {duration: 600000});
 
    round.timeout = setTimeout(() => {
-      endRound('time');
+      const red = standing('red'), blue = standing('blue');
+      endRound('time', red === blue ? null : red > blue ? 'Red' : 'Blue');
 }, 600000);
 }
 function endRound(reason,winner = null) {
@@ -55,13 +60,18 @@ function endRound(reason,winner = null) {
 
    snowballs = {};
 }
-function checkWinner() {
-   if(!round.active || !round.hadMultiplePlayers) return;
-   const remaining = [...round.entrants].filter(id =>
+// players on a team who are still in the arena and not knocked out
+function standing(team) {
+   return [...round.entrants].filter((id) =>
+      round.teams[id] === team && !round.out.has(id) &&
       list[id] && list[id].area === 'snowball'
-   );
-   if (remaining.length === 1) {
-      endRound('winner', list[remaining[0]].name);
+   ).length;
+}
+function checkWinner() {
+   if(!round.active || !round.hadBothTeams) return;
+   const red = standing('red'), blue = standing('blue');
+   if (red === 0 || blue === 0) {
+      endRound('winner', red ? 'Red' : blue ? 'Blue' : null);
    }
 }
 
@@ -94,6 +104,20 @@ socket.on('area',(a) => {
    if(!socket.data.joined || !list[socket.id]) {return;}
    if(a.name !== 'lobby' && a.name !== 'snowball'){return;}
 
+   let team = null;
+   if (a.name === 'snowball') {
+      if (round.active && round.out.has(socket.id)) {
+         socket.emit('arenaClosed', "You're out until next round");
+         return;
+      }
+      team = (round.active && round.teams[socket.id]) ||
+         (!round.active || standing('red') <= standing('blue') ? 'red' : 'blue');
+      if (round.active && standing(team) >= 20) {
+         socket.emit('arenaClosed', 'Teams are full');
+         return;
+      }
+   }
+
    socket.to(socket.data.area).emit('playerLeft', socket.id);
    socket.leave(socket.data.area);
 
@@ -104,7 +128,12 @@ socket.on('area',(a) => {
    if (a.name === 'snowball') {
       if (!round.active) startRound();
       round.entrants.add(socket.id);
-      if(round.entrants.size >= 2) round.hadMultiplePlayers = true;
+      round.teams[socket.id] = team;
+   }
+   list[socket.id].team = team;
+   if (team) {
+      socket.emit('team', team);
+      if (standing('red') > 0 && standing('blue') > 0) round.hadBothTeams = true;
    }
 
    list[socket.id].x = a.x;
@@ -115,7 +144,8 @@ socket.on('area',(a) => {
    socket.to(a.name).emit('newPlayer', {
       id: socket.id,
       name: socket.data.name,
-      x: a.x, 
+      team: team,
+      x: a.x,
       y: a.y
    });
    if(a.name === 'snowball') {
@@ -124,13 +154,13 @@ socket.on('area',(a) => {
          duration: 600000
       })
    }
-
-
+   if (a.name === 'lobby') checkWinner();
 
 })
 socket.on('throwSnowball', (target) => {
    if(!round.active) return;
    if(!round.entrants.has(socket.id)) return;
+   if(round.out.has(socket.id)) return;
    if(!list[socket.id] || list[socket.id].area !== 'snowball')return;
    if(!Number.isFinite(target.x) || !Number.isFinite(target.y)) return;
 
@@ -153,6 +183,7 @@ socket.on('throwSnowball', (target) => {
    snowballs[id] = {
       id: id,
       owner: socket.id,
+      team: round.teams[socket.id],
       x: player.x,
       y: player.y,
       vx: (dx / distance) * 450,
@@ -207,22 +238,25 @@ setInterval(() => {
       ball.x += ball.vx * (TICK / 1000);
       ball.y += ball.vy * (TICK / 1000);
 
+      // only the other team can be hit
       const hitId = [...round.entrants].find((id) =>
-      id !== ball.owner &&
-      list[id] && list[id].area === 'snowball' &&
-      Math.hypot(list[id].x - ball.x, list[id].y -ball.y)) < HIT_RADIUS
+         round.teams[id] !== ball.team && !round.out.has(id) &&
+         list[id] && list[id].area === 'snowball' &&
+         Math.hypot(list[id].x - ball.x, list[id].y - ball.y) < HIT_RADIUS
+      );
 
+      if (hitId) {
+         console.log(list[hitId].name + ' got hit');
+         io.to('snowball').emit('snowballHit', { id: ball.id, target: hitId });
+         delete snowballs[ball.id];
+         round.out.add(hitId);
+         checkWinner();
+      } else if (now - ball.createdAt > LIFETIME) {
+         io.to('snowball').emit('snowballRemoved', ball.id);
+         delete snowballs[ball.id];
+      }
    });
-   if (hitId) {
-      console.log(list[hitId].name + ' got hit');
-      io.to('snowball').emit('snowballHit', { id: ball.id, target: hitId});
-      delete snowballs[ball.id];
-   } else if(now- ball.createdAt > LIFETIME) {
-      io.to('snowball').emit('snowballRemoved', ball.id);
-      delete snowballs[ball.id];
-   
-   }
-}, TICK); 
+}, TICK);
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => console.log('running on '+ PORT));

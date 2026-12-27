@@ -549,8 +549,13 @@
         });
         socket.on('snowballRemoved', removeBall);
         socket.on('snowballHit', (h) => {
-         removeBall()
-        })
+         removeBall(h.id);
+         if(h.target === socket.id) {
+            goTo('lobby', null,null);
+            showMessage('You got hit!');
+         }
+         }
+        }); 
 
 
 
