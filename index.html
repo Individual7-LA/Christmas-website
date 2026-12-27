@@ -83,6 +83,12 @@
             margin:8px;
 
          }
+         #snowballInvite{
+            position: fixed; top: 80px; right: -300px; width: 220px; z-index: 5;
+            background: white; border: 3px solid #8fd3ff; border-radius: 16px;
+            padding: 16px; text-align: center; color: #1f3d63; font-family: 'Cicle';
+            transition: right 0.4s;
+         }
          #snowballInvite.show{
             right: 20px;
          }
@@ -244,6 +250,10 @@
             <button onclick="closePiePanel()">Cancel</button>
          </div>
          <div id="musicPlayer"></div>
+         <h2>Snowball fight!</h2>
+         <p>A round just started</p>
+         <button onclick ="joinSnowball()">Join </button>
+         <button onclick="hideInvite()">Later</button>
       </div>
       <script>
          const socket = io();
@@ -363,12 +373,7 @@
                [601, 84, 13, 8],
                [572, 193, 15,14],
                [890,463, 14, 11]
-             ]
-
-
-
-
-
+             ] 
 
             leftPortal = [374, 122, 35, 25]; //L_Port
             rightPortal = [640, 131, 34, 21]; //R Port
@@ -575,6 +580,19 @@
          showMessage(r.winner ? r.winner + ' team wins!' : "It's a tie!");
         })
         socket.on('roundInfo', (r) => { roundEnds = r.startedAt + r.duration; });
+       
+        socket.on('roundStarted', () => {
+         if(scene && area === 'lobby') document.getElementById('snowballInvite').classList.add('show');
+        });
+        socket.on('roundEnded', hideInvite);
+        function hideInvite(){
+         document.getElementById('snowballInvite').classList.remove('show');
+        }
+        function joinSnowball() {
+         hideInvite();
+         goTo('snowball', null,null);
+        }
+
         function goTo(name,x,y){
          area = name;
          map.setTexture(name);
