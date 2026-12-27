@@ -299,12 +299,77 @@
          document.getElementById('piePassword').addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {submitPiePassword();}
          })
-
-         // 20 possible gifts. Put text, links or images between the quotes.
-         const GIFTS = Array.from({ length: 20 }, (_, i) => ({ name: 'Gift ' + (i + 1), html: '' }));
-         function openGift() {
-            const gift = GIFTS[Math.floor(Math.random() * GIFTS.length)];
-            document.getElementById('giftContent').innerHTML = '<h1>' + gift.name + '</h1>' + gift.html;
+         const redBluePrizes = [
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+         ];
+        
+         const redYellowPrizes = [
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+         ];
+       
+         const greenYellowPrizes = [
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+            { name: '', html: '' },
+         ];
+         function openGift(prizes) {
+            const prize = prizes[Math.floor(Math.random() * prizes.length)];
+            document.getElementById('giftContent').innerHTML = '<h1>' + prize.name + '</h1>' + prize.html;
             document.getElementById('giftScreen').style.display = 'flex';
          }
          function closeGift() {
@@ -392,6 +457,11 @@
 
              this.input.on('pointerdown', (p) => {
                if (area === 'snowball') socket.emit('throwSnowball', {x: p.worldX, y: p.worldY});
+               if (area !== 'lobby') return;
+               const clicked = (x, y, w, h) => p.worldX > x - 8 && p.worldX < x + w + 8 && p.worldY > y - 8 && p.worldY < y + h + 8;
+               if (clicked(601, 84, 13, 8)) openGift(redBluePrizes);
+               if (clicked(572, 193, 15, 14)) openGift(redYellowPrizes);
+               if (clicked(890, 463, 14, 11)) openGift(greenYellowPrizes);
              });
 
              gifts = [
