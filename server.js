@@ -164,7 +164,7 @@ socket.on('throwSnowball', (target) => {
    if(!list[socket.id] || list[socket.id].area !== 'snowball')return;
    if(!Number.isFinite(target.x) || !Number.isFinite(target.y)) return;
 
-   const now = Date.now(); 
+   const now = Date.now();  
 
    if (now - (socket.data.lastSnowballAt || 0) < 500) return;
 

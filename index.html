@@ -257,7 +257,7 @@
          function openPiePanel() {
             document.getElementById('piePanel').style.display = 'block';
             document.getElementById('piePassword').value = '';
-            document.getElementById('piePaassword').focus();
+            document.getElementById('piePassword').focus();
          }
          function closePiePanel(){
             document.getElementById('piePanel').style.display = 'none';
@@ -304,6 +304,7 @@
          let balls = {};
          let roundEnds = 0;
          let timerText;
+         const TEAM_COLORS = { red: '#ff6b6b', blue: '#6bb8ff' };
 
 
 
@@ -490,7 +491,7 @@
          });
          function addOther(id,p){
             const body = scene.add.sprite(0,0, 'penguin');
-            const label = scene.add.text(0, -30, p.name, {fontFamily: 'Cicle', fontSize: '12px', color: '#ffffff', stroke: '#000000', strokeThickness: 3}).setOrigin(0.5);
+            const label = scene.add.text(0, -30, p.name, {fontFamily: 'Cicle', fontSize: '12px', color: TEAM_COLORS[p.team] || '#ffffff', stroke: '#000000', strokeThickness: 3}).setOrigin(0.5);
             others[id] = scene.add.container(p.x, p.y,[body,label]);
             others[id].tx = p.x;
             others[id].ty = p.y;
@@ -522,8 +523,8 @@
          });
         socket.on('chat', (msg) => {
          if(bubbles[msg.id]) { bubbles[msg.id].destroy();}
-         const b = scene.add.text(0,0.msg.test, {
-            fontFamily: 'Cicle', fontSize: '14px', color: '#1fed63', background: '#ffffff',
+         const b = scene.add.text(0, 0, msg.text, {
+            fontFamily: 'Cicle', fontSize: '14px', color: '#1f3d63', backgroundColor: '#ffffff',
             padding: {x: 10, y: 7}, wordWrap: {width: 150, useAdvancedWrap: true},
             align: 'center', lineSpacing: 2
          }).setOrigin(0.5).setDepth(5);
@@ -554,12 +555,26 @@
             goTo('lobby', null,null);
             showMessage('You got hit!');
          }
-         }
         }); 
+        
 
 
-
-        socket.io('roundInfo',(r)=> {roundEnds = r.startedAt + r.duration;});
+        socket.on('team',(team) => {
+         timerText. setColor(TEAM_COLORS[team]);
+         player.setPosition(map.width * (team === 'red' ? 0.25 : 0.75),map.height/2);
+         showMessage(team === 'red' ? 'Red team' : 'Blue team');
+        });
+        socket.on('arenaClosed', (why) => {
+         goTo('lobby',null,null);
+         showMessage(why);
+        });
+        socket.on('roundEnded', (r) => {
+         if (!scene) return;
+         Object.keys(balls).forEach(removeBall);
+         if (area === 'snowball') goTo('lobby',null,null);
+         showMessage(r.winner ? r.winner + ' team wins!' : "It's a tie!");
+        })
+        socket.on('roundInfo', (r) => { roundEnds = r.startedAt + r.duration; });
         function goTo(name,x,y){
          area = name;
          map.setTexture(name);
@@ -576,4 +591,4 @@
         }
       </script> 
    </body>
-</html> 
+</html>
