@@ -249,11 +249,12 @@
             <button onclick="submitPiePassword()">Enter</button>
             <button onclick="closePiePanel()">Cancel</button>
          </div>
-         <div id="musicPlayer"></div>
+         <div id="snowballInvite"></div>
          <h2>Snowball fight!</h2>
          <p>A round just started</p>
          <button onclick ="joinSnowball()">Join </button>
          <button onclick="hideInvite()">Later</button>
+         </div>
       </div>
       <script>
          const socket = io();
@@ -315,7 +316,7 @@
          let roundEnds = 0;
          let timerText;
          const TEAM_COLORS = { red: '#ff6b6b', blue: '#6bb8ff' };
-
+         let myTeam;
 
 
          function preload() {
@@ -381,7 +382,7 @@
             popup = this.add.text(320,180, 'W Gift?', {fontFamily: 'Cicle', fontSize: '32px', color: '#ffffff', stroke: '#000000', strokeThickness: 6});
             popup.setOrigin(0.5).setScrollFactor(0).setScrollFactor(0).setDepth(10).setScale(0);
             timerText = this.add.text(320, 40, '', {fontFamily:'Cicle', fontSize: '24px', color: '#ffffff', stroke: '#000000', strokeThickness: 5});
-            timerText.setOrigin(0.5).setScrollFactor(0).setDepth(10);
+            timerText.setOrigin(0.5).setScrollFactor(0).setDepth(10).setAlign('center');
 
             scene = this;
             lastX = player.x;
@@ -396,8 +397,9 @@
             });
             const left = Math.max(0, Math.ceil((roundEnds - Date.now()) / 1000));
             const secs = String(left % 60).padStart(2, '0');
-            timerText.setText(area === 'snowball' ? Math.floor(left/ 60) + ':' + secs : '');
-
+            const teams = Object.values(others).map((o) => o.team).concat(myTeam);
+            const score = 'Red' + teams.filter((t) => t === 'red').length + ' Blue ' +teams.filter((t) => t === 'blue').length;
+            timerText.setText.setText(area === 'snowball' ? Math.floor(left / 60) + ':' + secs + '\n' + score : '');
 
             const speed = 120;
             player.setVelocity(0);
@@ -500,6 +502,7 @@
             others[id] = scene.add.container(p.x, p.y,[body,label]);
             others[id].tx = p.x;
             others[id].ty = p.y;
+            others[id].team = p.team;
          }
          socket.on('currentPlayers', (list) => {
             Object.keys(list).forEach((id) => {
@@ -507,7 +510,8 @@
             });
          });
          socket.on('newPlayer', (p) => {
-            if(!others[p.id]) { addOther(p.id,p); }
+            if(!others[p.id]) { addOther(p.id,p); 
+            }
          });
          socket.on('playerMoved', (p) => {
             if(others[p.id]) { others[p.id].tx = p.x; others[p.id].ty = p.y; }
@@ -565,6 +569,7 @@
 
 
         socket.on('team',(team) => {
+         myTeam =team;
          timerText. setColor(TEAM_COLORS[team]);
          player.setPosition(map.width * (team === 'red' ? 0.25 : 0.75),map.height/2);
          showMessage(team === 'red' ? 'Red team' : 'Blue team');
