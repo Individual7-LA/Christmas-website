@@ -100,7 +100,7 @@ io.on('connection',(socket) =>{
       io.to('room').emit('playerJoined',name);
       io.emit('count',players);
 });
-socket.on('ready',(pos) => {sonions
+socket.on('ready',(pos) => {
    list[socket.id] = { name: socket.data.name, x: pos.x, y: pos.y, area:'lobby'};
    socket.emit('currentPlayers', playersIn('lobby'));
    socket.to('lobby').emit('newPlayer', { id: socket.id, name: socket. data. name, x: pos.x, y: pos.y});
@@ -281,7 +281,7 @@ setInterval(() => {
       io.to('snowball').emit('snowballRemoved', ball.id);
       delete snowballs[ball.id];
    }
-   }); 6 
+   });
 }, TICK); 
 
 const PORT = process.env.PORT || 3000;
