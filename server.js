@@ -281,7 +281,7 @@ setInterval(() => {
       io.to('snowball').emit('snowballRemoved', ball.id);
       delete snowballs[ball.id];
    }
-   });
+   }); 6 
 }, TICK); 
 
 const PORT = process.env.PORT || 3000;

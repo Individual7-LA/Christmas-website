@@ -83,6 +83,7 @@
             margin:8px;
 
          }
+         #piePassword.wrong{ background: #ffd6d6; border-color: #d62f2f; color: #d62f2f; }
          #snowballInvite{
             position: fixed; top: 80px; right: -300px; width: 220px; z-index: 5;
             background: white; border: 3px solid #8fd3ff; border-radius: 16px;
@@ -112,16 +113,12 @@
          #giftContent{ text-align: center; max-height: 75vh; overflow-y: auto; padding: 0 16px; max-width: 520px; }
          #giftContent a{ color: #8fd3ff; font-size: 20px; }
          #musicPlayer{
-            display:none;
             position:fixed;
-            top:12px;
-            right:12px;
+            left:-9999px;
+            top:0;
             width:200px;
             height:200px;
-            z-index:4;
-            border:3px solid #8fd3ff;
-            border-radius: 12px;
-            overflow:hidden;
+            border:none;
          }
          .server{
             display: flex;
@@ -278,26 +275,32 @@
             document.getElementById('namePanel').style.display = 'flex';
             document.getElementById('username').focus();
          } 
+         function startMusic() {
+            document.getElementById('musicPlayer').src = 'https://www.youtube.com/embed/qbpFXNlCSvQ?autoplay=1&loop=1&playlist=qbpFXNlCSvQ';
+         }
          function openPiePanel() {
             document.getElementById('piePanel').style.display = 'block';
             document.getElementById('piePassword').value = '';
+            document.getElementById('piePassword').classList.remove('wrong');
             document.getElementById('piePassword').focus();
          }
          function closePiePanel(){
             document.getElementById('piePanel').style.display = 'none';
             document.getElementById('piePassword').blur();
+            if (scene) scene.input.keyboard.resetKeys();
          }
          function submitPiePassword() {
             const answer = document.getElementById('piePassword').value.trim().toLowerCase();
             if(answer !== 'freshmint') {
-               alert('Wrong password');
+               document.getElementById('piePassword').classList.add('wrong');
                return;
             }
-            const music = document.getElementById('musicPlayer');
-            music.src = "https://www.youtube.com/embed/qbpFXNlCSvQ?autoplay=1";
-            music.style.display = 'block';
             closePiePanel();
+            showMessage('You know the secret!');
          }
+         document.getElementById('piePassword').addEventListener('input', (e) => {
+            e.target.classList.remove('wrong');
+         });
          document.getElementById('piePassword').addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {submitPiePassword();}
          })
@@ -572,7 +575,7 @@
                   bubbles[id].setPosition(who.x,who.y -42);
                }
             });
-            if(document.activeElement === document.getElementById('chat')) { return;}
+            if(['chat', 'piePassword'].includes(document.activeElement.id)) { return;}
             if (keys.A.isDown) { player.setVelocityX(-speed); }
             if (keys.D.isDown) { player.setVelocityX(speed); }
             if (keys.W.isDown) { player.setVelocityY(-speed); }
@@ -637,6 +640,7 @@
          socket.on('joined',() =>{
             document.getElementById('menu').style.display = 'none';
             document.getElementById('room').style.display = 'block';
+            startMusic();
             new Phaser.Game(config);
          });
 
@@ -779,10 +783,15 @@
         function goTo(name,x,y){
          area = name;
          map.setTexture(name);
-         scene.physics.world.setBounds(0,0,map.width,map.height);
-         scene.cameras.main.setBounds(0,0, map.width, map.height);
+         map.setScale(1);
+         if (name === 'sled') {
+            const lobby = scene.textures.get('lobby').getSourceImage();
+            map.setDisplaySize(lobby.width, lobby.height);
+         }
+         scene.physics.world.setBounds(0,0,map.displayWidth,map.displayHeight);
+         scene.cameras.main.setBounds(0,0, map.displayWidth, map.displayHeight);
          walls.children.each((w) => {w.body.enable = name === 'lobby';});
-         player.setPosition(x ?? map.width / 2,y ?? map.height / 2);
+         player.setPosition(x ?? map.displayWidth / 2,y ?? map.displayHeight / 2);
          Object.values(others).forEach((o) => o.destroy());
          others = {}; 
          Object.values(bubbles).forEach((b) => b.destroy());
