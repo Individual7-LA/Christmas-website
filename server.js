@@ -66,7 +66,6 @@ function endRound(reason,winner = null) {
 
    snowballs = {};
 }
-// players on a team who are still in the arena and not knocked out
 function standing(team) {
    return [...round.entrants].filter((id) =>
       round.teams[id] === team && !round.out.has(id) &&
@@ -109,7 +108,7 @@ socket.on('ready',(pos) => {
 });
 socket.on('area',(a) => {
    if(!socket.data.joined || !list[socket.id]) {return;}
-   if(a.name !== 'lobby' && a.name !== 'snowball'){return;}
+   if(a.name !== 'lobby' && a.name !== 'snowball' && a.name !== 'sled'){return;}
 
    let team = null;
    if (a.name === 'snowball') {
@@ -247,7 +246,6 @@ setInterval(() => {
       ball.x += ball.vx * (TICK / 1000);
       ball.y += ball.vy * (TICK / 1000);
 
-      // only the other team can be hit
       const hitId = [...round.entrants].find((id) =>
       round.teams[id] !== ball.team && !round.out.has(id) &&
       list[id] && list[id].area === 'snowball' &&
