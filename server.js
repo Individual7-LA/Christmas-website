@@ -212,7 +212,7 @@ socket.on('move', (pos) => {
    if (!list[socket.id]) { return;}
    list[socket.id].x = pos.x;
    list [socket.id].y = pos.y;
-   socket.to(socket.data.area).emit('playerMoved', {id: socket.id, x: pos.x, y: pos.y});
+   moved.add(socket.id);
 });
 socket.on('chat', (text) => {
    if (!socket.data.joined) {return;}
@@ -235,6 +235,18 @@ socket.on('disconnect', () => {
    }
 })
 });
+const moved = new Set();
+setInterval(() => {
+   const areas = {};
+   moved.forEach((id) => {
+      const p = list[id];
+      if (!p) return;
+      (areas[p.area] = areas[p.area] || []).push([id, p.x, p.y]);
+   });
+   moved.clear();
+   Object.keys(areas).forEach((area) => io.to(area).volatile.emit('moves', areas[area]));
+}, 50);
+
 const TICK = 30;
 const HIT_RADIUS = 25;
 const LIFETIME = 1500;

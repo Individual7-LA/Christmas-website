@@ -26,7 +26,7 @@
             scrollbar-width: none;
          }
          #room {
-            height: 100vh; 
+            height: 100vh;
             overflow: hidden;
          }
          #log {
@@ -270,7 +270,7 @@
          </div>
       </div>
       <script>
-         const socket = io();
+         const socket = io({ transports: ['websocket', 'polling'] });
 
          function showName() {
             document.getElementById('title').textContent = 'Pick a Username';
@@ -464,9 +464,13 @@
             const speed = 120;
             player.setVelocity(0);
             Object.values(others).forEach((o) => {
-               if (Math.abs(o.tx-o.x)<0.5 && Math.abs(o.ty - o.y) < 0.5) return;
-               o.x += (o.tx - o.x) * 0.65;
-               o.y += (o.ty - o.y) * 0.65;
+               const show = performance.now() - 100;
+               const q = o.path;
+               while (q.length > 1 && q[1].t <= show) q.shift();
+               const a = q[0];
+               const b = q[1] || a;
+               const k = b.t > a.t ? Phaser.Math.Clamp((show - a.t) / (b.t - a.t), 0, 1) : 1;
+               o.setPosition(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k);
             });
             Object.keys(bubbles).forEach((id) => {
                const who = id === socket.id ? player : others[id];
@@ -517,7 +521,7 @@
                const back =Phaser.Math.Distance.Between(player.x,player.y, map.width / 2, map.height / 2);
                if (back < 40) { goTo('lobby', 391,170);}
             }
-            if((player.x !== lastX || player.y !== lastY) && this.time.now - lastSent > 25) {
+            if((player.x !== lastX || player.y !== lastY) && this.time.now - lastSent >= 50) {
                lastSent = this.time.now;
                lastY = player.y;
                lastX = player.x;
@@ -563,8 +567,7 @@
             const body = scene.add.sprite(0,0, 'penguin');
             const label = scene.add.text(0, -30, p.name, {fontFamily: 'Cicle', fontSize: '12px', color: TEAM_COLORS[p.team] || '#ffffff', stroke: '#000000', strokeThickness: 3}).setOrigin(0.5);
             others[id] = scene.add.container(p.x, p.y,[body,label]);
-            others[id].tx = p.x;
-            others[id].ty = p.y;
+            others[id].path = [{ t: performance.now(), x: p.x, y: p.y }];
             others[id].team = p.team;
          }
          socket.on('currentPlayers', (list) => {
@@ -576,8 +579,16 @@
             if(!others[p.id]) { addOther(p.id,p); 
             }
          });
-         socket.on('playerMoved', (p) => {
-            if(others[p.id]) { others[p.id].tx = p.x; others[p.id].ty = p.y; }
+         socket.on('moves', (all) => {
+            const now = performance.now();
+            all.forEach(([id, x, y]) => {
+               const o = others[id];
+               if (!o) return;
+               const last = o.path[o.path.length - 1];
+               if (now - last.t > 100) o.path.push({ t: now - 50, x: last.x, y: last.y });
+               o.path.push({ t: now, x: x, y: y });
+               if (o.path.length > 20) o.path.shift();
+            });
          });
          socket.on('playerLeft', (id) => {
             if (others[id]) {
@@ -681,4 +692,4 @@
         }
       </script> 
    </body>
-</html>   
+</html>
