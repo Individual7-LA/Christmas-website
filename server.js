@@ -100,17 +100,17 @@ io.on('connection',(socket) =>{
       io.to('room').emit('playerJoined',name);
       io.emit('count',players);
 });
-socket.on('ready',(pos) => {
+socket.on('ready',(pos) => {sonions
    list[socket.id] = { name: socket.data.name, x: pos.x, y: pos.y, area:'lobby'};
    socket.emit('currentPlayers', playersIn('lobby'));
    socket.to('lobby').emit('newPlayer', { id: socket.id, name: socket. data. name, x: pos.x, y: pos.y});
-   sendInvite(socket);
+   sendInvite(socket); 
 });
-socket.on('area',(a) => {
+socket.on('area',(a) => { 
    if(!socket.data.joined || !list[socket.id]) {return;}
    if(a.name !== 'lobby' && a.name !== 'snowball' && a.name !== 'sled'){return;}
 
-   let team = null;
+   let team = null; 
    if (a.name === 'snowball') {
       if (round.active && round.out.has(socket.id)) {
          socket.emit('arenaClosed', "You're out until next round");
@@ -269,7 +269,7 @@ setInterval(() => {
          const dx = list[id].x - ball.x;
          const dy = list[id].y - ball.y;
          return dx * dx + dy * dy < HIT_RADIUS * HIT_RADIUS;
-      });
+      }); 
 
    if (hitId) {
       console.log(list[hitId].name + ' got hit');

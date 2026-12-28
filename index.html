@@ -375,6 +375,23 @@
          let lastThrow = 0;
          let map;
          let walls;
+         let solids;
+         const SOLIDS = {
+            snowball: [
+               [180,179,43,54], [180,233,126,34], [1310,356,65,34], [1457,502,43,34],
+               [906,544,42,33], [1011,545,43,32], [880,616,22,33], [1055,616,22,33],
+               [908,688,42,33], [1017,687,42,33], [932,573,102,108],
+               [595,626,22,33], [1436,616,22,33], [76,765,22,33], [474,755,60,34], [609,951,63,33],
+               [1761,1012,126,34], [1843,1046,44,48],
+               [1499,0,11,421], [1500,410,222,14], [1836,411,164,15],
+               [0,866,162,15], [275,866,222,15], [486,875,12,425],
+               [402,75,122,55], [643,480,122,55], [101,587,122,55],
+               [1225,755,122,55], [1785,650,122,55], [1430,1153,122,55]
+            ],
+            sled: [
+               [82,22,72,32], [248,70,43,36], [412,90,24,22], [46,188,68,50], [382,233,23,19]
+            ]
+         };
          let area = 'lobby'
          let balls = {};
          let roundEnds = 0;
@@ -418,6 +435,8 @@
                walls.add(wall);
             });
             this.physics.add.collider(player,walls);
+            solids = this.physics.add.staticGroup();
+            this.physics.add.collider(player,solids);
             player.setCollideWorldBounds(true);
             this.cameras.main.startFollow(player);
             keys = this.input.keyboard.addKeys('W,A,S,D,E', false);
@@ -791,6 +810,12 @@
          scene.physics.world.setBounds(0,0,map.displayWidth,map.displayHeight);
          scene.cameras.main.setBounds(0,0, map.displayWidth, map.displayHeight);
          walls.children.each((w) => {w.body.enable = name === 'lobby';});
+         solids.clear(true, true);
+         (SOLIDS[name] || []).forEach(([rx,ry,rw,rh]) => {
+            const zone = scene.add.zone((rx + rw / 2) * map.scaleX, (ry + rh / 2) * map.scaleY, rw * map.scaleX, rh * map.scaleY);
+            scene.physics.add.existing(zone, true);
+            solids.add(zone);
+         });
          player.setPosition(x ?? map.displayWidth / 2,y ?? map.displayHeight / 2);
          Object.values(others).forEach((o) => o.destroy());
          others = {}; 
