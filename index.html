@@ -302,8 +302,6 @@
             if (e.key === 'Enter') {submitPiePassword();}
          })
 
-         // ===== RED & BLUE GIFT (R&B): 20 cybersecurity resources =====
-         // a prize with a picture of the page, a short note and a link
          function resource(name, url, about) {
             const picture = 'https://s.wordpress.com/mshots/v1/' + encodeURIComponent(url) + '?w=480';
             return { name: name, html: '<a href="' + url + '" target="_blank" rel="noopener"><img src="' + picture + '" alt="' + name + '" style="width:100%;max-width:480px"></a>' +
@@ -331,52 +329,8 @@
             resource('Bugcrowd', 'https://www.bugcrowd.com/resources/essentials/standard-disclosure-terms/', 'Bug bounties. You must be an adult (usually 18) to get paid.'),
             resource('Meta Bug Bounty', 'https://bugbounty.meta.com/terms/', 'Age 14+, with parent permission if you are a minor. Read the rules first.'),
          ];
-         // ===== RED & YELLOW GIFT (R&Y): 20 prizes. Put links or images in html =====
-         const redYellowPrizes = [
-            { name: 'Prize 1', html: '' },
-            { name: 'Prize 2', html: '' },
-            { name: 'Prize 3', html: '' },
-            { name: 'Prize 4', html: '' },
-            { name: 'Prize 5', html: '' },
-            { name: 'Prize 6', html: '' },
-            { name: 'Prize 7', html: '' },
-            { name: 'Prize 8', html: '' },
-            { name: 'Prize 9', html: '' },
-            { name: 'Prize 10', html: '' },
-            { name: 'Prize 11', html: '' },
-            { name: 'Prize 12', html: '' },
-            { name: 'Prize 13', html: '' },
-            { name: 'Prize 14', html: '' },
-            { name: 'Prize 15', html: '' },
-            { name: 'Prize 16', html: '' },
-            { name: 'Prize 17', html: '' },
-            { name: 'Prize 18', html: '' },
-            { name: 'Prize 19', html: '' },
-            { name: 'Prize 20', html: '' },
-         ];
-         // ===== GREEN & YELLOW TREE GIFT: 20 prizes. Put links or images in html =====
-         const greenYellowPrizes = [
-            { name: 'Prize 1', html: '' },
-            { name: 'Prize 2', html: '' },
-            { name: 'Prize 3', html: '' },
-            { name: 'Prize 4', html: '' },
-            { name: 'Prize 5', html: '' },
-            { name: 'Prize 6', html: '' },
-            { name: 'Prize 7', html: '' },
-            { name: 'Prize 8', html: '' },
-            { name: 'Prize 9', html: '' },
-            { name: 'Prize 10', html: '' },
-            { name: 'Prize 11', html: '' },
-            { name: 'Prize 12', html: '' },
-            { name: 'Prize 13', html: '' },
-            { name: 'Prize 14', html: '' },
-            { name: 'Prize 15', html: '' },
-            { name: 'Prize 16', html: '' },
-            { name: 'Prize 17', html: '' },
-            { name: 'Prize 18', html: '' },
-            { name: 'Prize 19', html: '' },
-            { name: 'Prize 20', html: '' },
-         ];
+         const redYellowPrizes = redBluePrizes;
+         const greenYellowPrizes = redBluePrizes;
          function openGift(prizes) {
             const prize = prizes[Math.floor(Math.random() * prizes.length)];
             document.getElementById('giftContent').innerHTML = '<h1>' + prize.name + '</h1>' + prize.html;
@@ -422,6 +376,7 @@
             this.load.image('lobby', 'maps/lobby.png');
             this.load.image('penguin', 'colored-avatars/blue-avatar.png');
             this.load.image('snowball','maps/snowball.png');
+            this.load.image('sled', 'maps/sled-intro.png');
          }
 
          function create() {
@@ -429,19 +384,19 @@
             this.physics.world.setBounds(0, 0, map.width, map.height);
             this.cameras.main.setBounds(0, 0, map.width, map.height);
             player = this.physics.add.sprite(map.width / 2, map.height / 2, 'penguin');
-            player.body.setSize(player.width * 0.4, player.height * 0.2);    // hitbox: 40% wide, 20% tall
-            player.body.setOffset(player.width * 0.3, player.height * 0.8);  // move hitbox to the feet
+            player.body.setSize(player.width * 0.4, player.height * 0.2);
+            player.body.setOffset(player.width * 0.3, player.height * 0.8);
             walls = this.physics.add.staticGroup();
             const rects = [
-               [601, 84, 13, 8],//R&B_GFT
-               [572, 193, 15, 14],//R&Y_GFT
-               [450,186,11,18], //Bell
-               [507,100,35,16], //Pie
-               [374, 122, 35, 25],//L_Port
-               [640, 131, 34, 21],//R_Port
-               [890,463,14,11], //GRN&YEL_Tree_GFT
-               [855,347,79,105], //R_Tree
-               [126,350,59,97], //L_Tree
+               [601, 84, 13, 8],
+               [572, 193, 15, 14],
+               [450,186,11,18],
+               [507,100,35,16],
+               [374, 122, 35, 25],
+               [640, 131, 34, 21],
+               [890,463,14,11],
+               [855,347,79,105],
+               [126,350,59,97],
             ];
             rects.forEach(([x,y,w,h]) => {
                const wall = this.add.zone(x+w / 2, y+h /2, w,h );
@@ -480,9 +435,9 @@
                [890,463, 14, 11]
              ] 
 
-            leftPortal = [374, 122, 35, 25]; //L_Port
-            rightPortal = [640, 131, 34, 21]; //R Port
-            pie = [507, 100, 35, 16]; //Pie
+            leftPortal = [374, 122, 35, 25];
+            rightPortal = [640, 131, 34, 21];
+            pie = [507, 100, 35, 16];
             popup = this.add.text(320,180, 'W Gift?', {fontFamily: 'Cicle', fontSize: '32px', color: '#ffffff', stroke: '#000000', strokeThickness: 6});
             popup.setOrigin(0.5).setScrollFactor(0).setScrollFactor(0).setDepth(10).setScale(0);
             timerText = this.add.text(320, 40, '', {fontFamily:'Cicle', fontSize: '24px', color: '#ffffff', stroke: '#000000', strokeThickness: 5});
@@ -547,8 +502,9 @@
                const [rx,ry,rw,rh] = rightPortal;
                const rd = Phaser.Math.Distance.Between(player.body.center.x, player.body.center.y, rx + rw / 2, ry + rh / 2);
                if (rd < 40) {
-                  popup.setText('Right Portal?');
+                  popup.setText('Right Portal');
                   this.tweens.add ({targets: popup, scale: { from: 0, to: 1}, duration: 300, ease: 'Back.Out', yoyo: true, hold: 1000})
+                  goTo('sled',null,null);
                }
                const[px, py, pw,ph] = pie;
                const pd = Phaser.Math.Distance.Between(player.body.center.x, player.body.center.y, px + pw / 2, py + ph / 2);
@@ -556,6 +512,7 @@
                   openPiePanel();
                }
             }
+            if (area === 'sled' && Phaser.Input.Keyboard.JustDown(keys.E)) { goTo('lobby', 657, 185); }
             if( area==='lobby' && Phaser.Input.Keyboard.JustDown(keys.E)) {
                const back =Phaser.Math.Distance.Between(player.x,player.y, map.width / 2, map.height / 2);
                if (back < 40) { goTo('lobby', 391,170);}
