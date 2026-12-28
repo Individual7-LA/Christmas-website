@@ -90,20 +90,22 @@
             padding: 16px; text-align: center; color: #1f3d63; font-family: 'Cicle';
             transition: right 0.4s;
          }
-         #snowballInvite.show{
-            right: 20px;
+         #snowballInvite.show{ 
+            right: 20px; 
          }
          #snowballInvite h2{
             margin: 0 0 10px;
             font-size: 17px;
          }
-         #snowballInvite p{
+         #snowballInvite p{ 
             font-size: 17px;
             margin: 0 0 16px;
          }
          #snowballInvite button {
             margin: 4px;
-         }
+         } 
+         
+      
 
          #giftScreen{
             position: fixed; inset: 0; z-index: 10;
@@ -253,7 +255,7 @@
             <button onclick="submitPiePassword()">Enter</button>
             <button onclick="closePiePanel()">Cancel</button>
          </div>
-         <iframe id="musicPlayer" allow="autoplay"></iframe>
+         <div id="musicPlayer"></div>
          <div id="giftScreen" style="display:none">
             <h2>You got:</h2>
             <div id="giftContent"></div>
@@ -275,9 +277,35 @@
             document.getElementById('namePanel').style.display = 'flex';
             document.getElementById('username').focus();
          } 
-         function startMusic() {
-            document.getElementById('musicPlayer').src = 'https://www.youtube.com/embed/qbpFXNlCSvQ?autoplay=1&loop=1&playlist=qbpFXNlCSvQ';
+         const SONG = 'R2ydg7k3zQ8';
+         const PIE_SONG = 'qbpFXNlCSvQ';
+         let yt;
+         let ytReady = false;
+         let musicOn = false;
+         let track = SONG;
+         function onYouTubeIframeAPIReady() {
+            yt = new YT.Player('musicPlayer', {
+               width: 200, height: 200, videoId: SONG, playerVars: { playsinline: 1 },
+               events: {
+                  onReady: () => { ytReady = true; if (musicOn) playTrack(track); },
+                  onStateChange: (e) => { if (e.data === YT.PlayerState.ENDED) playTrack(SONG); },
+                  onError: () => { if (track === PIE_SONG) playTrack(SONG); }
+               }
+            });
          }
+         function playTrack(id) {
+            track = id;
+            if (ytReady) yt.loadVideoById(id);
+         }
+         function startMusic() {
+            musicOn = true;
+            if (ytReady) playTrack(track);
+         }
+         function resumeMusic() {
+            if (musicOn && ytReady && yt.getPlayerState() !== YT.PlayerState.PLAYING) yt.playVideo();
+         }
+         document.addEventListener('pointerdown', resumeMusic);
+         document.addEventListener('keydown', resumeMusic);
          function openPiePanel() {
             document.getElementById('piePanel').style.display = 'block';
             document.getElementById('piePassword').value = '';
@@ -297,6 +325,7 @@
             }
             closePiePanel();
             showMessage('You know the secret!');
+            playTrack(PIE_SONG);
          }
          document.getElementById('piePassword').addEventListener('input', (e) => {
             e.target.classList.remove('wrong');
@@ -514,7 +543,7 @@
             if (near(leftPortal)) { return 'Press E: snowball fight'; }
             if (near(rightPortal)) { return 'Press E: sled map'; }
             if (near(pie)) { return 'Press E: pie'; }
-            if (gifts.some(near)) { return 'Click the gift to open it'; }
+            if (gifts.some(near)) { return 'Press E or click to open the gift'; }
             return '';
          }
 
@@ -604,14 +633,13 @@
             }
             if (area === 'snowball' && Date.now() < fightAt) player.setVelocity(0);
             if (area === 'lobby' && Phaser.Input.Keyboard.JustDown(keys.E)) {
-               gifts.forEach(([x,y,w,h]) => {
-                  const d = Phaser.Math.Distance.Between(player.body.center.x, player.body.center.y, x + w / 2, y + h / 2);
-                  if (d < 40) {
-                     popup.setText('W Gift')
-                     this.tweens.add({ targets: popup, scale: { from: 0, to: 1}, duration: 300, ease: 'Back.Out', yoyo: true, hold:1000 });
-
-                  }
-               });
+               const gift = gifts.findIndex(([x,y,w,h]) =>
+                  Phaser.Math.Distance.Between(player.body.center.x, player.body.center.y, x + w / 2, y + h / 2) < 40);
+               if (document.getElementById('giftScreen').style.display === 'flex') {
+                  closeGift();
+               } else if (gift >= 0) {
+                  openGift([redBluePrizes, redYellowPrizes, greenYellowPrizes][gift]);
+               }
                const [lx,ly,lw,lh] = leftPortal;
                const ld = Phaser.Math.Distance.Between(player.body.center.x, player.body.center.y, lx + lw / 2, ly + lh / 2);
                if (ld < 40) {
@@ -824,6 +852,7 @@
          Object.keys(balls).forEach(removeBall);
          socket.emit('area', {name:name, x: Math.round(player.x), y:Math.round(player.y)});
         }
-      </script> 
+      </script>
+      <script src="https://www.youtube.com/iframe_api"></script>
    </body>
 </html>
