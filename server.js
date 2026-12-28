@@ -245,24 +245,31 @@ setInterval(() => {
    });
    moved.clear();
    Object.keys(areas).forEach((area) => io.to(area).volatile.emit('moves', areas[area]));
-}, 50);
+}, 33);
 
 const TICK = 30;
 const HIT_RADIUS = 25;
 const LIFETIME = 1500;
 
 setInterval(() => {
-   const now = Date.now();
+   const balls = Object.values(snowballs);
+   if (balls.length === 0) return;
 
-   Object.values(snowballs).forEach((ball) => {
+   const now = Date.now();
+   const alive = [...round.entrants].filter((id) =>
+      !round.out.has(id) && list[id] && list[id].area === 'snowball'
+   );
+
+   balls.forEach((ball) => {
       ball.x += ball.vx * (TICK / 1000);
       ball.y += ball.vy * (TICK / 1000);
 
-      const hitId = [...round.entrants].find((id) =>
-      round.teams[id] !== ball.team && !round.out.has(id) &&
-      list[id] && list[id].area === 'snowball' &&
-      Math.hypot(list[id].x - ball.x, list[id].y - ball.y) < HIT_RADIUS
-   );
+      const hitId = alive.find((id) => {
+         if (round.teams[id] === ball.team || round.out.has(id)) return false;
+         const dx = list[id].x - ball.x;
+         const dy = list[id].y - ball.y;
+         return dx * dx + dy * dy < HIT_RADIUS * HIT_RADIUS;
+      });
 
    if (hitId) {
       console.log(list[hitId].name + ' got hit');

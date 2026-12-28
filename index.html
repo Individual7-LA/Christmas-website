@@ -331,8 +331,17 @@
          ];
          const redYellowPrizes = redBluePrizes;
          const greenYellowPrizes = redBluePrizes;
+         const seenPrizes = new Set();
+         document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') { return; }
+            closeGift();
+            closePiePanel();
+         });
          function openGift(prizes) {
-            const prize = prizes[Math.floor(Math.random() * prizes.length)];
+            if (prizes.every((p) => seenPrizes.has(p.name))) { seenPrizes.clear(); }
+            const unseen = prizes.filter((p) => !seenPrizes.has(p.name));
+            const prize = unseen[Math.floor(Math.random() * unseen.length)];
+            seenPrizes.add(prize.name);
             document.getElementById('giftContent').innerHTML = '<h1>' + prize.name + '</h1>' + prize.html;
             document.getElementById('giftScreen').style.display = 'flex';
          }
@@ -360,6 +369,7 @@
          let lastY;
          let bubbles = {};
          let lastSent = 0;
+         let lastThrow = 0;
          let map;
          let walls;
          let area = 'lobby'
@@ -368,6 +378,7 @@
          let fightAt = 0;
          let inviteTimer;
          let timerText;
+         let hintText;
          const TEAM_COLORS = { red: '#ff6b6b', blue: '#6bb8ff' };
          let myTeam;
 
@@ -421,7 +432,7 @@
              g.destroy();
 
              this.input.on('pointerdown', (p) => {
-               if (area === 'snowball') socket.emit('throwSnowball', {x: p.worldX, y: p.worldY});
+               if (area === 'snowball') throwBall(p.worldX, p.worldY);
                if (area !== 'lobby') return;
                const clicked = (x, y, w, h) => p.worldX > x - 8 && p.worldX < x + w + 8 && p.worldY > y - 8 && p.worldY < y + h + 8;
                if (clicked(601, 84, 13, 8)) openGift(redBluePrizes);
@@ -443,28 +454,111 @@
             timerText = this.add.text(320, 40, '', {fontFamily:'Cicle', fontSize: '24px', color: '#ffffff', stroke: '#000000', strokeThickness: 5});
             timerText.setOrigin(0.5).setScrollFactor(0).setDepth(10).setAlign('center');
 
+            this.add.graphics().fillStyle(0xffffff).fillCircle(3, 3, 3).generateTexture('flake', 6, 6).destroy();
+            this.add.particles(0, 0, 'flake', {
+               x: { min: 0, max: 640 }, y: -6,
+               speedX: { min: -12, max: 12 }, speedY: { min: 25, max: 55 },
+               scale: { min: 0.4, max: 1 }, alpha: 0.8,
+               lifespan: 15000, frequency: 250, advance: 15000
+            }).setScrollFactor(0).setDepth(3);
+            hintText = this.add.text(320, 300, '', {fontFamily: 'Cicle', fontSize: '18px', color: '#ffffff', stroke: '#000000', strokeThickness: 4});
+            hintText.setOrigin(0.5).setScrollFactor(0).setDepth(9);
+
             scene = this;
             lastX = player.x;
             lastY = player.y;
             socket.emit('ready', {x:player.x, y: player.y});
          }
 
+         function throwBall(x, y) {
+            const dx = x - player.x;
+            const dy = y - player.y;
+            const distance = Math.hypot(dx, dy);
+            if (distance === 0 || Date.now() < fightAt || Date.now() - lastThrow < 520) return;
+            lastThrow = Date.now();
+            removeBall('mine');
+            const b = scene.add.image(player.x, player.y, 'ball').setDepth(4);
+            b.vx = dx / distance * 450;
+            b.vy = dy / distance * 450;
+            balls.mine = b;
+            scene.time.delayedCall(1500, () => { if (balls.mine === b) removeBall('mine'); });
+            socket.emit('throwSnowball', {x: x, y: y});
+         }
+
+         function findHint() {
+            if (area === 'sled') { return 'Press E to go back'; }
+            if (area !== 'lobby') { return ''; }
+            const near = ([x, y, w, h]) => Phaser.Math.Distance.Between(player.body.center.x, player.body.center.y, x + w / 2, y + h / 2) < 40;
+            if (near(leftPortal)) { return 'Press E: snowball fight'; }
+            if (near(rightPortal)) { return 'Press E: sled map'; }
+            if (near(pie)) { return 'Press E: pie'; }
+            if (gifts.some(near)) { return 'Click the gift to open it'; }
+            return '';
+         }
+
+         let nextHud = 0;
+         let fpsBox;
+         const view = new Phaser.Geom.Rectangle();
+
+         function updateHud() {
+            if (area !== 'snowball') {
+               timerText.setText('');
+               return;
+            }
+            let red = myTeam === 'red' ? 1 : 0;
+            let blue = myTeam === 'blue' ? 1 : 0;
+            for (const id in others) {
+               if (others[id].team === 'red') red++;
+               else if (others[id].team === 'blue') blue++;
+            }
+            const wait = Math.ceil((fightAt - Date.now()) / 1000);
+            const left = Math.max(0, Math.ceil((roundEnds - Date.now()) / 1000));
+            const clock = wait > 0 ? 'Starts in ' + wait : Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+            timerText.setText(clock + '\nRed ' + red + ' Blue ' + blue);
+         }
+
+         function updateFps() {
+            if (!fpsBox) {
+               fpsBox = document.createElement('div');
+               fpsBox.style.cssText = 'position:fixed;bottom:8px;right:8px;z-index:3;color:white;background:black;padding:4px 8px;';
+               document.getElementById('room').appendChild(fpsBox);
+            }
+            const text = 'FPS ' + Math.round(scene.game.loop.actualFps);
+            if (fpsBox.textContent !== text) fpsBox.textContent = text;
+         }
+
+         function cullOffscreen() {
+            const cam = scene.cameras.main.worldView;
+            view.setTo(cam.x - 80, cam.y - 80, cam.width + 160, cam.height + 160);
+            for (const id in others) {
+               const o = others[id];
+               const seen = view.contains(o.x, o.y);
+               if (o.visible !== seen) o.setVisible(seen);
+            }
+            for (const id in balls) {
+               const b = balls[id];
+               const seen = view.contains(b.x, b.y);
+               if (b.visible !== seen) b.setVisible(seen);
+            }
+         }
+
          function update(time,delta) { 
+            hintText.setText(findHint());
             Object.values(balls).forEach((b) => {
                b.x += b.vx * delta /1000;
                b.y += b.vy * delta / 1000;
             });
-            const left = Math.max(0, Math.ceil((roundEnds - Date.now()) / 1000));
-            const secs = String(left % 60).padStart(2, '0');
-            const teams = Object.values(others).map((o) => o.team).concat(myTeam);
-            const score = 'Red ' + teams.filter((t) => t === 'red').length + ' Blue ' +teams.filter((t) => t === 'blue').length;
-            const wait = Math.ceil((fightAt - Date.now()) / 1000);
-            timerText.setText(area !== 'snowball' ? '' : (wait > 0 ? 'Starts in ' + wait : Math.floor(left / 60) + ':' + secs) + '\n' + score);
+            if (time >= nextHud) {
+               nextHud = time + 250;
+               updateHud();
+               updateFps();
+            }
+            cullOffscreen();
 
             const speed = 120;
             player.setVelocity(0);
             Object.values(others).forEach((o) => {
-               const show = performance.now() - 100;
+               const show = performance.now() - 70;
                const q = o.path;
                while (q.length > 1 && q[1].t <= show) q.shift();
                const a = q[0];
@@ -521,7 +615,7 @@
                const back =Phaser.Math.Distance.Between(player.x,player.y, map.width / 2, map.height / 2);
                if (back < 40) { goTo('lobby', 391,170);}
             }
-            if((player.x !== lastX || player.y !== lastY) && this.time.now - lastSent >= 50) {
+            if((player.x !== lastX || player.y !== lastY) && this.time.now - lastSent >= 33) {
                lastSent = this.time.now;
                lastY = player.y;
                lastX = player.x;
@@ -626,7 +720,13 @@
          scene.tweens.add ({ targets: popup, scale:{ from: 0, to: 1}, duration: 300, ease:'Back.Out', yoyo: true, hold: 2000});
         }
         socket.on('snowballCreated', (s) =>{
-         const b = scene.add.image(s.x, s.y, 'ball').setDepth(4);
+         let b;
+         if (s.owner === socket.id && balls.mine) {
+            b = balls.mine;
+            delete balls.mine;
+         } else {
+            b = scene.add.image(s.x, s.y, 'ball').setDepth(4);
+         }
          b.vx = s.vx;
          b.vy = s.vy;
          balls[s.id] = b;
