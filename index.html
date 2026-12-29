@@ -638,6 +638,9 @@
                player.body.velocity.normalize().scale(speed);
             }
             if (area === 'snowball' && Date.now() < fightAt) player.setVelocity(0);
+            if (document.getElementById('giftScreen').style.display === 'flex') player.setVelocity(0);
+            const vy = player.body.velocity.y;
+            snow.timeScale = vy > 0 ? 0.35 : vy < 0 ? 2.2 : 1;
             if (area === 'lobby' && Phaser.Input.Keyboard.JustDown(keys.E)) {
                const gift = gifts.findIndex(([x,y,w,h]) =>
                   Phaser.Math.Distance.Between(player.body.center.x, player.body.center.y, x + w / 2, y + h / 2) < 40);
@@ -839,8 +842,7 @@
          map.setTexture(name);
          map.setScale(1);
          if (name === 'sled') {
-            const lobby = scene.textures.get('lobby').getSourceImage();
-            map.setDisplaySize(lobby.width, lobby.height);
+            map.setScale(Math.max(640 / map.width, 360 / map.height));
          }
          scene.physics.world.setBounds(0,0,map.displayWidth,map.displayHeight);
          scene.cameras.main.setBounds(0,0, map.displayWidth, map.displayHeight);
