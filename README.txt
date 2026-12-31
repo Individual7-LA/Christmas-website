@@ -6,11 +6,10 @@ link: https://freshmint-production.up.railway.app/
 - It will be multiplayer
 - I'm making this for my friends
 - There is funny music and a easter egg in the pie.
-- It uses Node.js and Render even though I've never touched them before
+- It uses Node.js and Railway even though I've never touched them before
 (max 70 people)
 - I use lapse to record the sprite making.
 - The sprites are based off of club penguin sprites
-- Everything is deleted after 15 Idle minutes (i think)
 - this whole thing was switched to railway since the reviewer said that render wasnt ok but railway was
 
 So overall this game isnt very finished but if you look around adn try stuff there is still alot to fool with.
@@ -21,7 +20,7 @@ the art was made on gimp. i have a ton of recording on lapse
 some of my commits are liek 1 hour and 1 minute...ik it said 1 hour between comits but i thought taht was a goal and not the maximum time :sob: 
 
 AI DISCLOSURE
-I didnt use AI code on thsi but it did teach me how to use stuff and guide me along the way. The part that shows preview images and claude helps me gather the resources and websites that are shown in the presents.
+AI wrote some of the code in this, mostly the bug and lag fixes on Dec 27 and 28 and the part that shows the preview images. I wrote the rest. It also taught me how to use stuff and guided me along the way and wrote the repetitive stuff like the coordinates, and Claude helped me gather the resources and websites that are shown in the present. If you guys want to cut my last 13 hours i totally understand, i got lazy at the end and had it reviewed by AI.
 
 this thing isnt finished but i cant draw anymore sprites of the sledding setup because those hours wounldnt be counted.
 
